@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <title>Minos · 記</title>
+  <rect width="64" height="64" rx="8" fill="#08090b"/>
+  <path d="M10 8H24M4 17H30M9 25H25M9 33H25M10 41H25V55H10ZM33 10H50V31H35V51Q35 56 41 56H54Q58 56 58 47" fill="none" stroke="#3bff9e" stroke-width="4" stroke-linejoin="miter"/>
+  <circle cx="56" cy="8" r="3" fill="#957aff"/>
+</svg>
