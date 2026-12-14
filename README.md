@@ -9,6 +9,15 @@
 [Install](#install) · [Documentation](https://araneadev.github.io/minos/) · [Tool page](https://aranea.dev/tools/minos)
 
 [![Release](https://img.shields.io/github/v/release/AraneaDev/minos?label=release&include_prereleases)](https://github.com/AraneaDev/minos/releases)
+[![Tool page](https://img.shields.io/badge/tool%20page-aranea.dev-0b7285)](https://aranea.dev/tools/minos)
+[![CI](https://img.shields.io/github/actions/workflow/status/AraneaDev/minos/ci.yml?label=CI)](https://github.com/AraneaDev/minos/actions/workflows/ci.yml)
+[![License](https://img.shields.io/github/license/AraneaDev/minos?label=license&color=yellow)](./LICENSE)
+[![Language](https://img.shields.io/github/languages/top/AraneaDev/minos)](https://github.com/AraneaDev/minos)
+[![Last commit](https://img.shields.io/github/last-commit/AraneaDev/minos?label=last%20commit)](https://github.com/AraneaDev/minos/commits/main)
+[![Platform](https://img.shields.io/badge/tested%20on-Linux%20%7C%20macOS-364fc7)](https://github.com/AraneaDev/minos/actions/workflows/ci.yml)
+[![Conventional Commits](https://img.shields.io/badge/commits-conventional-fe5196?logo=conventionalcommits&logoColor=white)](https://www.conventionalcommits.org/)
+[![Status](https://img.shields.io/badge/status-pre--release-orange)](#install)
+[![Tests](https://img.shields.io/badge/tests-431%20passing-brightgreen)](test/)
 
 </div>
 
