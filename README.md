@@ -8,7 +8,7 @@
 
 [Install](#install) · [Documentation](https://minos.aranea.dev/) · [Tool page](https://aranea.dev/tools/minos)
 
-[![Release](https://img.shields.io/github/v/release/AraneaDev/minos?label=release&include_prereleases)](https://github.com/AraneaDev/minos/releases)
+[![Release](https://img.shields.io/github/v/release/AraneaDev/minos?label=release)](https://github.com/AraneaDev/minos/releases)
 [![Tool page](https://img.shields.io/badge/tool%20page-aranea.dev-0b7285)](https://aranea.dev/tools/minos)
 [![CI](https://img.shields.io/github/actions/workflow/status/AraneaDev/minos/ci.yml?label=CI)](https://github.com/AraneaDev/minos/actions/workflows/ci.yml)
 [![License](https://img.shields.io/github/license/AraneaDev/minos?label=license&color=yellow)](./LICENSE)
@@ -16,7 +16,7 @@
 [![Last commit](https://img.shields.io/github/last-commit/AraneaDev/minos?label=last%20commit)](https://github.com/AraneaDev/minos/commits/main)
 [![Platform](https://img.shields.io/badge/tested%20on-Linux%20%7C%20macOS-364fc7)](https://github.com/AraneaDev/minos/actions/workflows/ci.yml)
 [![Conventional Commits](https://img.shields.io/badge/commits-conventional-fe5196?logo=conventionalcommits&logoColor=white)](https://www.conventionalcommits.org/)
-[![Status](https://img.shields.io/badge/status-pre--release-orange)](#install)
+[![Status](https://img.shields.io/badge/status-released-2b8a3e)](#install)
 [![Tests](https://img.shields.io/badge/tests-431%20passing-brightgreen)](test/)
 
 </div>
@@ -27,7 +27,7 @@ Minos connects a Claude Code prompt to the edits that followed it. When a useful
 
 ## Install
 
-Pre-release. Requires Bun 1.1+ and access to local Claude Code transcripts.
+Requires Bun 1.1+ and access to local Claude Code transcripts.
 
 <!-- aranea-install:start -->
 Install from the Aranea marketplace:
@@ -37,6 +37,10 @@ claude plugin marketplace add https://github.com/AraneaDev/aranea-marketplace
 claude plugin install minos@aranea
 ```
 <!-- aranea-install:end -->
+
+## Upgrading from 0.x
+
+Minos 1.x reads your existing Claude Code transcripts. The live pane requires Claude Code 2.1.309 or newer. On older versions, use `/minos:report`.
 
 ## Trace an edit
 
