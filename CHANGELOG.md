@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.0](https://github.com/AraneaDev/minos/compare/v0.0.18...v1.0.0) (2026-12-15)
+
+
+### Features
+
+* promote Minos to its first stable release ([#47](https://github.com/AraneaDev/minos/issues/47)) ([d418086](https://github.com/AraneaDev/minos/commit/d418086dd03cfbe2f15cad81767d3d62e542ce50))
+
 ## [0.0.18](https://github.com/AraneaDev/minos/compare/v0.0.17...v0.0.18) (2026-10-30)
 
 
