@@ -5,7 +5,7 @@ import { fileURLToPath, URL } from 'node:url'
 
 const docs = fileURLToPath(new URL('../../docs/', import.meta.url))
 const repository = 'https://github.com/AraneaDev/minos'
-const base = '/minos/'
+const base = '/'
 const logo = 'data:image/svg+xml,' + encodeURIComponent(readFileSync(resolve(docs, 'media/mark.svg'), 'utf8'))
 const excluded = ['superpowers', 'audits']
 
@@ -49,7 +49,7 @@ function repositoryLinks(md) {
   })
 }
 
-const card = 'https://araneadev.github.io/minos/og-image.png'
+const card = 'https://minos.aranea.dev/og-image.png'
 const cardAlt = "Minos — See the edits that disappeared from the diff."
 
 export default defineConfig({
