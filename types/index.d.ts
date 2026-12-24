@@ -34,6 +34,9 @@ export type MinosSession = { id: string; short: string; first: string; last: str
 /** Where the pane's header says the project stands: its name, and its branch (null when detached) and commit, or no git at all. */
 export type MinosHead = { project: string; git: { branch: string | null; rev: string } | null }
 
+/** What decides how the pane is drawn: Claude Code's theme, the terminal's colours, and whether a part of a pane can scroll. */
+export type MinosLook = { theme: string | null; depth: 'full' | '256' | 'basic'; canScroll: boolean }
+
 declare module 'claude-code' {
   interface PluginState {
     minos: {
@@ -57,6 +60,12 @@ declare module 'claude-code' {
       listFrom: Shaped<{ files: number; prompts: number }>
       /** The project's name, branch and commit for the header, read when the pane opens and at each turn's end. */
       head: Shaped<MinosHead | null>
+      /** What decides the pane's colours, read when it opens. */
+      look: Shaped<MinosLook>
+      /** The address of the button that has the keyboard, or null. */
+      focused: Shaped<string | null>
+      /** The address of the button that opened what stands under the lists, or null. */
+      openedFrom: Shaped<string | null>
     }
   }
 }

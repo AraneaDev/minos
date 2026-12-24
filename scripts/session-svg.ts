@@ -8,16 +8,18 @@
  * Minos tool, and the agent's replies. Reads, searches and every other tool
  * are left out: they change nothing, and they can carry what is nobody's
  * business (a calendar, a shell). The right column is the pane, laid out by
- * its own `paneRows` from the same `minos ledger --json` and
+ * its own `screenOf` from the same `minos ledger --json` and
  * `minos sessions --json` it reads, with one file opened as a press opens it
  * (its changes and their diffs, from `minos file --json`). The prompt box and
  * the mode line sit under both, as in the terminal.
  *
  * Usage: bun run scripts/session-svg.ts <transcript.jsonl> <session> <project> <out.svg> [file to open]
  */
-import { fitWindows, paneRows } from '../hooks/layout'
-import type { Segment } from '../hooks/layout'
-import { cells, fit } from '../hooks/text'
+import { cells, fit } from '../hooks/kit/cells'
+import { paint as painted } from '../hooks/kit/paint'
+import { indent, stand } from '../hooks/kit/parts'
+import { FOLDED, fitWindows, rowsOf, screenOf } from '../hooks/layout'
+import type { Content, Line as PaneLine } from '../hooks/layout'
 import type { MinosEdit, MinosHead, MinosHistory, MinosLedger, MinosSession } from '../types'
 
 const GROUND = '#10151d'
@@ -51,6 +53,9 @@ const GAP = 3
 const PANE = 80
 /** Rows the chat and pane share above the prompt box. */
 const BODY_ROWS = 40
+
+/** A run of text and how it looks: one of Claude Code's theme colours, or a colour of the pane itself. */
+type Segment = { text: string; color?: string; bold?: boolean; dim?: boolean; italic?: boolean; fill?: string }
 
 /** A drawn line: runs of text, and an optional background across the whole line. */
 type Line = { runs: Segment[]; bg?: string }
@@ -185,16 +190,26 @@ async function headOf(dir: string): Promise<MinosHead> {
 }
 const where = await headOf(project)
 // The lists grown into the pane's rows, as the mod sizes them for a pane BODY_ROWS tall.
-const windows = fitWindows(BODY_ROWS, { files: 0, prompts: 0 }, ledger, [], history, PANE, sessions)
-const pane: Line[] = paneRows(ledger, [], history, PANE, sessions, false, false, windows, where)
-  .flatMap((r): Line[] => (r.code === undefined ? [{ runs: r.segments }] : codeLines(r.code.source)))
+const view = { width: PANE - 2, roomy: false, focused: null, isTerminal: true }
+const content: Content = { ledger, notes: [], history, earlier: sessions, allFiles: false, allPrompts: false, windows: FOLDED, where }
+const windows = fitWindows(BODY_ROWS, { files: 0, prompts: 0 }, content, view)
+const screen = stand(screenOf({ ...content, windows }, view), BODY_ROWS, rowsOf)
+const shownLines: PaneLine[] = [...screen.head, ...screen.body, ...screen.foot]
+const pane: Line[] = shownLines.flatMap((line): Line[] => {
+  if (!Array.isArray(line)) return codeLines(line.source)
+  const [row = []] = indent([line], 1)
+  return [{ runs: row.map((s) => {
+    const { color, backgroundColor, bold } = painted(s, 'dark')
+    return { text: s.text, ...(color === undefined ? {} : { color }), ...(backgroundColor === undefined ? {} : { fill: backgroundColor }), ...(bold ? { bold } : {}) }
+  }) }]
+})
   .slice(0, BODY_ROWS)
 
 const escapeXml = (text: string): string => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
 /** One run's colour and weight as SVG attributes. */
 function paint(s: Segment): string {
-  const fill = s.color !== undefined ? (THEME[s.color] ?? BODY) : s.dim === true ? DIM : s.bold === true ? BONE : BODY
+  const fill = s.color !== undefined ? (THEME[s.color] ?? s.color) : s.dim === true ? DIM : s.bold === true ? BONE : BODY
   return [`fill="${fill}"`, s.bold === true ? 'font-weight="bold"' : '', s.italic === true ? 'font-style="italic"' : ''].filter(Boolean).join(' ')
 }
 
@@ -207,6 +222,11 @@ const x = (col: number): number => PAD + col * CHAR_WIDTH
 const drawn: string[] = []
 const text = (line: Line, row: number, col: number, span: number) => {
   if (line.bg !== undefined) drawn.push(`  <rect x="${x(col)}" y="${y(row) - LINE_HEIGHT + 6}" width="${span * CHAR_WIDTH}" height="${LINE_HEIGHT}" fill="${line.bg}"/>`)
+  let from = col
+  for (const s of line.runs) {
+    if (s.fill !== undefined) drawn.push(`  <rect x="${x(from)}" y="${y(row) - LINE_HEIGHT + 6}" width="${cells(s.text) * CHAR_WIDTH}" height="${LINE_HEIGHT}" fill="${s.fill}"/>`)
+    from += cells(s.text)
+  }
   const spans = line.runs.map((s) => `<tspan ${paint(s)}>${escapeXml(s.text)}</tspan>`).join('')
   if (spans !== '') drawn.push(`  <text x="${x(col)}" y="${y(row)}" xml:space="preserve">${spans}</text>`)
 }

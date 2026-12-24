@@ -2,8 +2,13 @@ import { atom, read, update } from 'claude-code'
 import type { EngineInterface, On } from 'claude-code'
 
 import type { MinosEdit, MinosHead, MinosHistory, MinosLedger, MinosSession } from '../types'
-import { CLOSE_PRESS, FILE_PRESS, FILES_PRESS, PROMPT_PRESS, PROMPTS_PRESS, SESSION_PRESS, FOLDED, fitWindows, paneRows, wheel } from './layout'
-import type { Segment, Windows } from './layout'
+import { chooseForPane } from './kit/colours'
+import { NO_LOOK, frameOf, readLook } from './kit/look'
+import type { Look } from './kit/look'
+import { paint } from './kit/paint'
+import { groups, indent, stand } from './kit/parts'
+import { CLOSE_PRESS, FILE_PRESS, FILES_PRESS, FOLDED, PROMPT_PRESS, PROMPTS_PRESS, SESSION_PRESS, fitWindows, inset, notice, rowsOf, screenOf, wheel } from './layout'
+import type { Block, Content, Line, TextRow, View, Windows } from './layout'
 import { forSession, minos } from './minos'
 
 /** The pane's id. */
@@ -35,11 +40,19 @@ const allFiles = atom({ plugin: 'minos', key: 'allFiles' } as const, false, { sh
 const listFrom = atom({ plugin: 'minos', key: 'listFrom' } as const, { files: 0, prompts: 0 }, { shape: 'list-from-1' })
 
 /**
- * What the pane drew last, for the wheel to find the row under the pointer:
- * the window's offset, each row's key, and the lists' windows. The module's
- * own, so a reload forgets it until the next draw.
+ * What the pane drew last, for the wheel to find the line under the pointer:
+ * the lines that scroll, how many rows stand above them, the window's offset
+ * and the lists' windows. The module's own, so a reload forgets it until the
+ * next draw.
  */
-let drawn: { offset: number; keys: string[]; windows: Windows; files: number; prompts: number } | null = null
+let drawn: { offset: number; above: number; below: number; isFixed: boolean; body: Line[]; windows: Windows; files: number; prompts: number } | null = null
+
+/** What decides the pane's colours, read when it opens. */
+const look = atom({ plugin: 'minos', key: 'look' } as const, NO_LOOK as Look, { shape: 'look-1' })
+/** The address of the button that has the keyboard, or null. */
+const focused = atom({ plugin: 'minos', key: 'focused' } as const, null as string | null, { shape: 'focused-1' })
+/** The button that opened what the pane shows under its lists, to go back to when that closes. */
+const openedFrom = atom({ plugin: 'minos', key: 'openedFrom' } as const, null as string | null, { shape: 'opened-from-1' })
 
 /** The project's latest sessions, read when the pane opens and at each turn's end. */
 const project = atom({ plugin: 'minos', key: 'project' } as const, [] as MinosSession[], { shape: 'project-1' })
@@ -204,15 +217,45 @@ async function openPrompt($: EngineInterface, ref: string): Promise<void> {
   await update($, history, () => ({ file: ref, text: [prompt.text, prompt.summary, '', ...prompt.files].join('\n') }))
 }
 
-/** Secondary text: what the layout marks dim, in the theme's inactive colour as Knossos draws it, never the terminal's dim, whose reset also ends a bold beside it. */
-const SECONDARY = 'inactive'
+/** Moves the keyboard along to another button. A pane that does not have the keyboard refuses, which is right. */
+async function focusOn($: EngineInterface, key: string): Promise<void> {
+  try {
+    const moved = await $.ui.focus({ requestId: PANE, key })
+    // Claude Code does not tell a plugin about its own moves.
+    if (moved.deny === undefined) await update($, focused, () => key)
+  } catch {
+    // An older Claude Code: the person tabs there.
+  }
+}
 
-/** A plain segment's text style. */
-const style = (s: Segment) => ({
-  ...(s.color !== undefined ? { color: s.color } : s.dim === true ? { color: SECONDARY } : {}),
-  ...(s.bold === true ? { bold: true } : {}),
-  ...(s.italic === true ? { italic: true } : {}),
-})
+/** Does what a button is for, and takes the keyboard along: into what it opens, and back when that closes. */
+async function press($: EngineInterface, id: string): Promise<void> {
+  if (id === FILES_PRESS) return void (await update($, allFiles, (all) => !all))
+  if (id === PROMPTS_PRESS) return void (await update($, allPrompts, (all) => !all))
+  if (id === CLOSE_PRESS) {
+    const from = await read($, openedFrom)
+    await update($, history, () => null)
+    if (from !== null) await focusOn($, from)
+    return
+  }
+  await update($, openedFrom, () => id)
+  if (id.startsWith(PROMPT_PRESS)) await openPrompt($, id.slice(PROMPT_PRESS.length))
+  else if (id.startsWith(SESSION_PRESS)) await openSession($, id.slice(SESSION_PRESS.length))
+  else await openHistory($, id.slice(FILE_PRESS.length))
+  await focusOn($, CLOSE_PRESS)
+}
+
+/** The line that scrolls under a row of the pane, or undefined over the header and the keys. */
+function lineAt(row: number): Line | undefined {
+  if (drawn === null || (drawn.isFixed && (row < drawn.above || row >= drawn.below))) return undefined
+  let left = row + drawn.offset - drawn.above
+  if (left < 0) return undefined
+  for (const line of drawn.body) {
+    left -= rowsOf(line)
+    if (left < 0) return line
+  }
+  return undefined
+}
 
 /**
  * The pane beside the chat: `/minos` opens it, and it shows the same
@@ -224,6 +267,9 @@ const style = (s: Segment) => ({
 export function livePane(on: On): void {
   on('command.run', { command: COMMAND }, async ($) => {
     await update($, isOpen, () => true)
+    await update($, focused, () => null)
+    const seen = await readLook($)
+    await update($, look, () => seen)
     // Transparent: the pane lies on the terminal's own background, as the chat beside it does.
     // A Claude Code from before `backgroundColor` refuses it, and gets the pane on its own fill.
     await $.ui.open({ id: PANE, title: 'Minos', backgroundColor: 'transparent' }).catch(() => $.ui.open({ id: PANE, title: 'Minos' }))
@@ -238,6 +284,22 @@ export function livePane(on: On): void {
     pending?.cancel()
     pending = null
     return next(e)
+  })
+
+  // Which row to light. A person's move names the element, a `$.ui.focus` call may name it `key`,
+  // and focus can also land on something the engine drew, which has no address.
+  on('ui.focus', { requestId: PANE }, async ($, e, next) => {
+    const done = await next(e)
+    if (done.deny === undefined) await update($, focused, () => e.element ?? (e as { key?: string }).key ?? null)
+    return done
+  })
+
+  // A theme picked while the pane is open.
+  on('config.set', { key: 'theme' }, async ($, e, next) => {
+    const done = await next(e)
+    const theme = done.value
+    if (done.deny === undefined && typeof theme === 'string') await update($, look, (was) => ({ ...was, theme }))
+    return done
   })
 
   on('turn.complete', async ($, e, next) => {
@@ -255,7 +317,7 @@ export function livePane(on: On): void {
   on('ui.scroll', { requestId: PANE }, async ($, e, next) => {
     const at = drawn
     if (e.origin.kind !== 'person' || e.pointer === undefined || at === null) return next(e)
-    const moved = wheel(at.keys, at.offset + e.pointer.row, e.by, at.windows, at)
+    const moved = wheel(lineAt(e.pointer.row), e.by, at.windows, at)
     if (moved === null) return next(e)
     await update($, listFrom, (from) => ({ ...from, [moved.list]: moved.from }))
     return {}
@@ -263,57 +325,53 @@ export function livePane(on: On): void {
 
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
     const { Box, Button, Code, Text } = $.ui.resolve(e)
-    const [ledger, failed, raised, opened, earlier, everyFile, everyPrompt, from, where] = await Promise.all([
-      read($, view),
-      read($, error),
-      read($, notes),
-      read($, history),
-      read($, project),
-      read($, allFiles),
-      read($, allPrompts),
-      read($, listFrom),
-      read($, head),
+    const [ledger, failed, notesNow, opened, earlier, everyFile, everyPrompt, from, where, seen, ring] = await Promise.all([
+      read($, view), read($, error), read($, notes), read($, history), read($, project), read($, allFiles),
+      read($, allPrompts), read($, listFrom), read($, head), read($, look), read($, focused),
     ])
-    const room = Math.max(20, e.props.bodyColumns)
-    if (failed !== null) return <Text wrap="truncate-end" color="error">Minos could not run: {failed}</Text>
-    if (ledger === null) return <Text color={SECONDARY}>Reading this session's ledger…</Text>
-    const press = async (id: string): Promise<unknown> => {
-      if (id === FILES_PRESS) return update($, allFiles, (all) => !all)
-      if (id === PROMPTS_PRESS) return update($, allPrompts, (all) => !all)
-      if (id === CLOSE_PRESS) return update($, history, () => null)
-      if (id.startsWith(PROMPT_PRESS)) return openPrompt($, id.slice(PROMPT_PRESS.length))
-      if (id.startsWith(SESSION_PRESS)) return openSession($, id.slice(SESSION_PRESS.length))
-      return openHistory($, id.slice(FILE_PRESS.length))
+    const isTerminal = e.surface === 'terminal'
+    const { height, roomy, margin, width } = frameOf(e.surface, e.props, 20)
+    const set = chooseForPane({ theme: seen.theme, surface: e.surface, depth: seen.depth })
+    const room: View = { width, roomy, focused: e.props.isFocused ? ring : null, isTerminal }
+
+    const screenNow = () => {
+      if (failed !== null) return notice('wrong', 'could not run', `Minos could not run: ${failed}`, room)
+      if (ledger === null) return notice('neutral', 'reading', "Reading this session's ledger…", room)
+      const content: Content = { ledger, notes: notesNow, history: opened, earlier, allFiles: everyFile, allPrompts: everyPrompt, windows: FOLDED, where }
+      const windows = fitWindows(e.props.scroll.bodyRows, from, content, room)
+      const screen = screenOf({ ...content, windows }, room)
+      const above = screen.head.length
+      drawn = {
+        offset: e.props.scroll.offset, above, below: e.props.scroll.bodyRows - screen.foot.length, isFixed: false, body: screen.body, windows,
+        files: everyFile ? 0 : ledger.files.length, prompts: everyPrompt ? 0 : ledger.prompts.length,
+      }
+      return screen
     }
-    const windows = fitWindows(e.props.scroll.bodyRows, from, ledger, raised, opened, room, earlier, everyFile, everyPrompt, FOLDED, where)
-    const rows = paneRows(ledger, raised, opened, room, earlier, everyFile, everyPrompt, windows, where)
-    drawn = { offset: e.props.scroll.offset, keys: rows.map((r) => r.key), windows, files: everyFile ? 0 : ledger.files.length, prompts: everyPrompt ? 0 : ledger.prompts.length }
+    const { head: top, body, foot, isTall } = stand(screenNow(), height, rowsOf)
+    const isFixed = isTall && seen.canScroll
+    if (drawn !== null) drawn.isFixed = isFixed
+
+    // Claude Code refuses `mono` on a Box in older versions, and then draws nothing at all.
+    const face = isTerminal ? {} : { mono: true }
+    const textLine = (row: TextRow) => (
+      <Box width={width + margin} height={1} flexShrink={0} overflow="hidden">
+        {groups(indent([row], margin)[0]!).map(({ segments, press: id, key }) => {
+          const pieces = segments.map((s) => <Text wrap="truncate-end" {...face} {...paint(s, set)}>{s.text}</Text>)
+          return id === undefined ? pieces : <Button key={key ?? id} plain onPress={() => press($, id)}>{pieces}</Button>
+        })}
+      </Box>
+    )
+    const block = ({ source, isNumbered }: Block) => (
+      <Box width={width + margin} flexShrink={0} overflow="hidden" paddingLeft={margin + inset(room)}>
+        {isNumbered ? <Code source={source} format="diff" wrap="truncate-end" /> : <Code source={source} language="diff" wrap="truncate-end" />}
+      </Box>
+    )
+    const draw = (lines: Line[]) => lines.map((line) => (Array.isArray(line) ? textLine(line) : block(line)))
     return (
       <Box flexDirection="column">
-        {rows.map((line) => (
-          line.code !== undefined ? (
-            <Box key={line.key} width={room} overflow="hidden" paddingLeft={2}>
-              {line.code.diff ? (
-                <Code source={line.code.source} format="diff" wrap="truncate-end" />
-              ) : (
-                <Code source={line.code.source} language="diff" wrap="truncate-end" />
-              )}
-            </Box>
-          ) : (
-          // Every plain row is one line: held to it so a blank row (a card's margin) is never drawn as none.
-          <Box key={line.key} width={room} height={1} overflow="hidden">
-            {line.segments.map((s) =>
-              s.press === undefined ? (
-                <Text wrap="truncate-end" {...style(s)}>
-                  {s.text}
-                </Text>
-              ) : (
-                <Button key={s.press} plain label={s.text} {...(s.dim === true ? { dimColor: true } : {})} onPress={() => press(s.press!)} />
-              ),
-            )}
-          </Box>
-          )
-        ))}
+        {draw(top)}
+        {isFixed ? <Box flexDirection="column" overflowY="scroll" paddingRight={margin}>{draw(body)}</Box> : draw(body)}
+        {draw(foot)}
       </Box>
     )
   })

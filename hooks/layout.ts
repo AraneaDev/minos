@@ -1,29 +1,51 @@
 /**
- * The pane laid out as rows exactly `width` cells wide, in the shape the
- * Knossos pane uses: a band of count tiles, then cards whose title is set into
- * a rule (`── ± Changed without asking ──── 3 files ──`), every row cut at the
- * pane's edge so nothing wraps or widens it. Pure: the words, numbers and
- * times all come from `minos ledger --json`; this only places them.
+ * What stands where in the pane, built from the AraneaDev UI kit. Pure: the
+ * words, numbers and times all come from `minos ledger --json`; this only
+ * places them, and pane.tsx draws them.
  */
 import type { MinosEdit, MinosHead, MinosHistory, MinosLedger, MinosSession } from '../types'
-import { cells, fit, fitPath, spaces } from './text'
+import { cells, clean, fit, wrap } from './kit/cells'
+import type { Tone } from './kit/colours'
+import { BLANK, MARKS, SIGNS, clip, columns, footer, header, panel, roomIn, sizeOf, table, tiles } from './kit/parts'
+import type { PanelRow, Row, Screen, State } from './kit/parts'
+import { fitPath } from './text'
 
-/** One run of text in a row, how it is drawn, and the press it carries. */
-export type Segment = { text: string; color?: string; bold?: boolean; dim?: boolean; italic?: boolean; press?: string }
-/** One line of the pane. */
-/** One line of the pane, or a block of code drawn by Claude Code's own renderer (a diff), `room` wide. */
-export type Row = { key: string; segments: Segment[]; code?: { source: string; diff: boolean } }
-/** How much room the pane has: below 80 columns the tiles fold into one line. */
-export type Tier = 'narrow' | 'medium' | 'wide'
+/** A row of text. What a segment presses is an id, which is its address too. */
+export type TextRow = Row<string>
+/** A change Claude Code draws with its own renderer. `isNumbered` says that the diff knows its lines. */
+export type Block = { source: string; isNumbered: boolean }
+/** One line of what scrolls. */
+export type Line = TextRow | Block
+/** The pane in its three parts: the middle one scrolls. */
+export type MinosScreen = Screen<string, Line>
 
-/** Headings: the project's name, in the theme's own text colour, as Knossos draws its own. */
-const HEADING = 'text'
-/** Frames and rules. */
-const FRAME = 'subtle'
-/** A card's glyph. */
-const TITLE = 'claude'
-/** Each class in its own colour, as the report's cards colour them. */
-const HUE = { decided: 'success', auto: 'warning', subagent: 'suggestion', undone: 'error' } as const
+/** What the pane is like now. */
+export interface View {
+  width: number
+  /** Whether there is space for air around the text. */
+  roomy: boolean
+  /** The address of the button that has the keyboard, or null. */
+  focused: string | null
+  /** Whether there are keys to name. */
+  isTerminal: boolean
+}
+
+/** Everything there is to show. */
+export interface Content {
+  ledger: MinosLedger
+  notes: string[]
+  history: MinosHistory | null
+  earlier: MinosSession[]
+  /** Whether a list shows whole, or through its window. */
+  allFiles: boolean
+  allPrompts: boolean
+  windows: Windows
+  where: MinosHead | null
+}
+
+/** Each class of change in its own colour, as the report's cards colour them. */
+const CLASS: Readonly<Record<string, State>> = { decided: 'fine', auto: 'look', subagent: 'neutral', undone: 'wrong' }
+const TONE: Readonly<Record<string, Tone>> = { decided: 'good', auto: 'look', subagent: 'second', undone: 'wrong' }
 
 /** A press that opens a file's history: its id carries the absolute path. */
 export const FILE_PRESS = 'file:'
@@ -48,117 +70,9 @@ export const FOLDED: Windows = { files: { from: 0, rows: FILES_FOLDED }, prompts
 /** The press that closes an open file history. */
 export const CLOSE_PRESS = 'history:close'
 
-/** The pane's size class from its body width. */
-export const tierOf = (columns: number): Tier => (columns < 80 ? 'narrow' : columns <= 130 ? 'medium' : 'wide')
-
-const width = (segments: Segment[]): number => segments.reduce((n, s) => n + cells(s.text), 0)
-
-/** `segments` cut to `room` cells: the segment that crosses the edge is cut with an ellipsis, the rest dropped. */
-export function clip(segments: Segment[], room: number): Segment[] {
-  const out: Segment[] = []
-  let used = 0
-  for (const s of segments) {
-    const w = cells(s.text)
-    if (used + w <= room) {
-      out.push(s)
-      used += w
-      continue
-    }
-    if (room - used > 0) out.push({ ...s, text: fit(s.text, room - used) })
-    break
-  }
-  return out
-}
-
-/** A row cut to `room` and filled to it, so every row is exactly as wide as the pane. */
-const row = (key: string, segments: Segment[], room: number): Row => {
-  const fitted = clip(segments, room)
-  return { key, segments: [...fitted, { text: spaces(room - width(fitted)) }] }
-}
-
-/** A card's top edge: glyph and title set into a rule, the note before its end, the note dropped first when narrow. */
-export function ruleRow(key: string, glyph: string, title: string, note: string, room: number): Row {
-  const lead: Segment[] = [{ text: '── ', color: FRAME }, { text: `${glyph} `, color: TITLE }, { text: title, bold: true }]
-  const tail: Segment[] = note === '' ? [{ text: ' ──', color: FRAME }] : [{ text: ' ' }, { text: note, dim: true }, { text: ' ──', color: FRAME }]
-  const withNote = room - width(lead) - width(tail) - 1
-  if (withNote >= 1) return row(key, [...lead, { text: ` ${'─'.repeat(withNote)}`, color: FRAME }, ...tail], room)
-  const bare = room - width(lead) - 3
-  return row(key, [...lead, ...(bare >= 1 ? [{ text: ` ${'─'.repeat(bare)}`, color: FRAME }, { text: ' ──', color: FRAME }] : [])], room)
-}
-
-/** The four counts as one framed band of tiles, or one summary line when narrow. */
-export function tileRows(counts: MinosLedger['counts'], room: number, tier: Tier): Row[] {
-  const tiles = [
-    { key: 'decided', value: counts.decided, label: 'decided', unit: 'changes' },
-    { key: 'auto', value: counts.auto, label: 'auto', unit: 'changes' },
-    { key: 'subagent', value: counts.subagent, label: 'subagent', unit: 'changes' },
-    { key: 'undone', value: counts.undone, label: 'undone', unit: 'changes' },
-  ] as const
-  const figure = (t: (typeof tiles)[number]): Segment => ({ text: String(t.value), bold: true, ...(t.value > 0 ? { color: HUE[t.key] } : { dim: true }) })
-  if (tier === 'narrow') {
-    const line = tiles.flatMap((t, i): Segment[] => [...(i === 0 ? [] : [{ text: '  ' }]), figure(t), { text: ` ${t.label}`, dim: true }])
-    return [row('tiles-line', line, room)]
-  }
-  const inner = room - 4
-  const slot = Math.max(1, Math.floor((inner - 3 * (tiles.length - 1)) / tiles.length))
-  const join = (parts: Segment[][]): Segment[] => parts.flatMap((p, i) => (i === 0 ? p : [{ text: ' │ ', color: FRAME }, ...p]))
-  const cell = (segments: Segment[]): Segment[] => [...clip(segments, slot), { text: spaces(slot - width(clip(segments, slot))) }]
-  const framed = (key: string, segments: Segment[]): Row => row(key, [{ text: '│ ', color: FRAME }, ...segments, { text: spaces(inner - width(segments)) }, { text: ' │', color: FRAME }], room)
-  return [
-    row('tiles-top', [{ text: `╭${'─'.repeat(Math.max(0, room - 2))}╮`, color: FRAME }], room),
-    framed('tiles-value', join(tiles.map((t) => cell([figure(t)])))),
-    framed('tiles-label', join(tiles.map((t) => cell([{ text: t.label }, { text: ` · ${t.unit}`, dim: true }])))),
-    row('tiles-end', [{ text: `╰${'─'.repeat(Math.max(0, room - 2))}╯`, color: FRAME }], room),
-  ]
-}
-
-/** Words wrapped to `room` cells, one dim italic row per line: the caveats, which are sentences. */
-function wrapped(key: string, text: string, room: number): Row[] {
-  const lines: string[] = []
-  let line = ''
-  for (const word of text.split(/\s+/)) {
-    if (line === '') line = word
-    else if (cells(line) + 1 + cells(word) <= room) line = `${line} ${word}`
-    else {
-      lines.push(line)
-      line = word
-    }
-  }
-  if (line !== '') lines.push(line)
-  return lines.map((l, i) => row(`${key}-${i}`, [{ text: l, dim: true, italic: true }], room))
-}
-
-/**
- * One file changed without being asked: a dot in its class's colour, its path
- * with the folder dim and the name pressable, and its class and change count
- * against the right edge.
- */
-function fileRow(f: MinosLedger['files'][number], room: number): Row {
-  const right: Segment[] = [{ text: f.label, color: HUE[f.label] }, { text: ` · ${f.changes}`, dim: true }]
-  const pathRoom = Math.max(4, room - 4 - width(right) - 2)
-  const { dir, name } = fitPath(f.shown, pathRoom)
-  const left: Segment[] = [{ text: '  ' }, { text: '●', color: HUE[f.label] }, { text: ' ' }, { text: dir, dim: true }, { text: name, press: `${FILE_PRESS}${f.file}` }]
-  const gap = room - width(left) - width(right)
-  return row(`file:${f.file}`, gap >= 2 ? [...left, { text: spaces(gap) }, ...right] : left, room)
-}
-
-/**
- * One change as a header line (when, how, under which class and prompt) and
- * its diff, drawn by Claude Code's diff renderer when the line is known.
- */
-function editRows(e: MinosEdit, i: number, room: number): Row[] {
-  const hue = (HUE as Record<string, string>)[e.attestation]
-  const head = row(`edit-${i}`, [
-    { text: '  ' },
-    { text: e.at, bold: true },
-    { text: `  ${e.kind}`, dim: true },
-    { text: ` · ` , dim: true },
-    { text: e.attestation, ...(hue === undefined ? {} : { color: hue }) },
-    { text: ` · ${e.prompt}`, dim: true },
-    ...(e.cut > 0 ? [{ text: ` · ${e.cut} more lines not shown`, dim: true }] : []),
-  ], room)
-  return [head, { key: `edit-${i}-diff`, segments: [], code: { source: e.diff, diff: e.numbered } }]
-}
+/** How many rows a line takes. Claude Code leaves out the line that only says where a change stands. */
+export const rowsOf = (line: Line): number =>
+  Array.isArray(line) ? 1 : line.source.split('\n').filter((l) => !line.isNumbered || !l.startsWith('@@')).length
 
 /** `w` kept inside a list of `n`: never past its end, never above its top. */
 export function within(w: Window, n: number): Window {
@@ -166,29 +80,207 @@ export function within(w: Window, n: number): Window {
   return { from: Math.max(0, Math.min(w.from, n - rows)), rows }
 }
 
+const many = (n: number, one: string): string => `${n} ${n === 1 ? one : `${one}s`}`
+
+/** A pressable text. It is the button, so it carries no space of its own. */
+const button = (text: string, id: string, tone?: Tone): Row<string>[number] => ({ text, press: id, key: id, ...(tone === undefined ? {} : { tone }) })
+
+const space = (n: number): Row<string>[number] => ({ text: ' '.repeat(Math.max(0, n)) })
+
+/** How far text stands from the edge of a panel, and a diff from the margin. */
+export const inset = ({ roomy }: { roomy: boolean }): number => (roomy ? 3 : 2)
+
+const paragraph = (text: string, view: View): PanelRow<string>[] =>
+  wrap(clean(text), roomIn(view.width, view)).map((l) => ({ cells: [{ text: l, tone: 'quiet' }] }))
+
+/** A column as wide as what is in it. */
+const column = (name: string, values: string[]): { name: string; width: number } => ({ name, width: Math.max(cells(name), ...values.map(cells)) + 2 })
+
+/** Sets the columns against the right edge of a row that starts with `left`. */
+function across(left: TextRow, right: Row, room: number): TextRow {
+  return [...left, space(room - sizeOf(left) - sizeOf(right)), ...right]
+}
+
+const top = (context: string, state: State, status: string, view: View): TextRow[] =>
+  [header({ mark: MARKS.minos, name: 'minos', context: clean(context), status: { state, text: status } }, view.width), BLANK]
+
+/**
+ * The pane when there is no ledger to show.
+ * @param state How that stands.
+ * @param status The short form, for the header.
+ * @param text The sentence.
+ * @param view The pane.
+ * @returns The screen.
+ */
+export function notice(state: State, status: string, text: string, view: View): MinosScreen {
+  return { head: top('', state, status, view), body: panel({ title: 'Ledger', rows: paragraph(text, view) }, view.width, view), foot: [] }
+}
+
+/** The header's verdict: what nobody was asked about comes first. */
+function verdict({ decided, auto, subagent, undone }: MinosLedger['counts']): [State, string] {
+  if (auto > 0) return ['look', `${auto} not asked`]
+  if (subagent > 0) return ['neutral', `${subagent} by subagents`]
+  return decided + undone > 0 ? ['fine', 'nothing unasked'] : ['neutral', 'no changes']
+}
+
 /** A folded list's last row: the press that shows it all or folds it back, and where the window stands. */
-function toggleRow(key: string, press: string, all: boolean, n: number, at: Window, room: number): Row {
+function toggleRow(press: string, all: boolean, n: number, at: Window, view: View): PanelRow<string> {
   const below = n - at.from - at.rows
   const rest = all ? '' : at.from === 0 ? ` · ${below} more` : ` · ${at.from} above · ${below} below`
-  return row(key, [{ text: '  ' }, { text: all ? 'show fewer' : `show all ${n}`, dim: true, press }, { text: rest, dim: true }], room)
+  return { selected: view.focused === press, cells: [button(all ? 'show fewer' : `show all ${n}`, press, 'accent'), { text: rest, tone: 'quiet' }] }
+}
+
+/** The files changed without being asked, the most recent first. */
+function filesTable({ ledger, allFiles, windows }: Content, view: View): TextRow[] {
+  const room = roomIn(view.width, view)
+  const n = ledger.files.length
+  const at = within(windows.files, n)
+  const count = (f: MinosLedger['files'][number]): string => f.changes.replace(/ changes?$/, '')
+  // Sixteen cells are kept for the name of a file.
+  const right = columns([column('By', ledger.files.map((f) => f.label)), column('Changes', ledger.files.map(count))], room - 16)
+  const rows = (allFiles ? ledger.files : ledger.files.slice(at.from, at.from + at.rows)).map((f): PanelRow<string> => {
+    const id = `${FILE_PRESS}${f.file}`
+    const { dir, name } = fitPath(clean(f.shown), Math.max(4, room - right.width - 2))
+    const left: TextRow = [{ text: `${SIGNS.neutral} `, tone: TONE[f.label] ?? 'second' }, { text: dir, tone: 'quiet' }, button(name.trimEnd(), id)]
+    return { selected: view.focused === id, cells: across(left, right.cells([{ text: f.label, tone: TONE[f.label] ?? 'second' }, { text: count(f) }]), room) }
+  })
+  if (n > at.rows) rows.push(toggleRow(FILES_PRESS, allFiles, n, at, view))
+  return table({ title: 'Changed without asking', note: many(n, 'file'), heads: right.heads, rows }, view.width, view)
+}
+
+/** The prompts that changed something, with their words as far as they fit. */
+function promptsTable({ ledger, allPrompts, windows }: Content, view: View): TextRow[] {
+  const room = roomIn(view.width, view)
+  const n = ledger.prompts.length
+  const at = within(windows.prompts, n)
+  const refs = Math.max(...ledger.prompts.map((p) => cells(p.ref)))
+  const right = columns([column('Changed', ledger.prompts.map((p) => p.summary))], room - refs - 2)
+  const said = room - refs - 2 - right.width
+  const rows = (allPrompts ? ledger.prompts : ledger.prompts.slice(at.from, at.from + at.rows)).map((p): PanelRow<string> => {
+    const id = `${PROMPT_PRESS}${p.ref}`
+    const left: TextRow = [button(p.ref, id), space(refs - cells(p.ref) + 2), ...(said >= 8 ? [{ text: fit(clean(p.text), said) }] : [])]
+    return { selected: view.focused === id, cells: across(left, right.cells([{ text: p.summary }]), room) }
+  })
+  if (n > at.rows) rows.push(toggleRow(PROMPTS_PRESS, allPrompts, n, at, view))
+  return table({ title: 'By prompt', note: many(n, 'prompt'), heads: right.heads, rows }, view.width, view)
+}
+
+/** One change: a line that says when, how, under which class and prompt, and its diff. */
+function editLines(e: MinosEdit, view: View): Line[] {
+  const heading: TextRow = [
+    space(inset(view)),
+    { text: clean(e.at), bold: true },
+    { text: `  ${clean(e.kind)} · `, tone: 'quiet' },
+    { text: clean(e.attestation), tone: TONE[e.attestation] ?? 'quiet' },
+    { text: ` · ${clean(e.prompt)}${e.cut > 0 ? ` · ${e.cut} more lines not shown` : ''}`, tone: 'quiet' },
+  ]
+  return [BLANK, clip(heading, view.width), { source: e.diff, isNumbered: e.numbered }]
+}
+
+/** What the person opened: a file's changes, a prompt's files or another session's ledger. */
+function opened(history: MinosHistory, ledger: MinosLedger, view: View): Line[] {
+  const edits = history.edits ?? []
+  const isText = history.file.startsWith('session ') || history.file.startsWith('prompt ')
+  const title = history.file.startsWith('session ') ? `Ledger of ${history.file}` : isText ? history.file : 'Edits'
+  const shown = ledger.files.find((f) => f.file === history.file)?.shown ?? history.file
+  const note = isText ? undefined : clean(edits.length > 0 ? `${shown} · ${many(edits.length, 'change')}` : shown)
+  const close: PanelRow<string> = { selected: view.focused === CLOSE_PRESS, cells: [button(`${SIGNS.wrong} close`, CLOSE_PRESS, 'accent')] }
+  const said = history.text === '' ? [] : history.text.split('\n').map((l): PanelRow<string> => ({ cells: [{ text: clean(l) }] }))
+  return [
+    ...panel({ title: clean(title), ...(note === undefined ? {} : { note }), rows: [close, ...said] }, view.width, view),
+    ...edits.flatMap((e) => editLines(e, view)),
+  ]
+}
+
+/** The changes that were replaced or removed later. */
+function undoneTable({ undone }: MinosLedger, view: View): TextRow[] {
+  const room = roomIn(view.width, view)
+  const ended = (u: MinosLedger['undone'][number]): string => `${u.verb} ${u.endedAt}`
+  const made = (u: MinosLedger['undone'][number]): string => `${u.at} (${u.prompt})`
+  const right = columns([column('Ended', undone.map(ended)), column('Made', undone.map(made))], room - 16)
+  const rows = undone.map((u): PanelRow<string> => {
+    const { dir, name } = fitPath(clean(u.shown), Math.max(4, room - right.width - 2))
+    const left: TextRow = [{ text: `${SIGNS.wrong} `, tone: 'wrong' }, { text: dir, tone: 'quiet' }, { text: name }]
+    return { cells: across(left, right.cells([{ text: ended(u), tone: 'wrong' }, { text: made(u) }]), room) }
+  })
+  return table({ title: 'Did not survive', note: many(undone.length, 'change'), heads: right.heads, rows }, view.width, view)
+}
+
+/** The project's other sessions, the latest first. */
+function sessionsTable(others: MinosSession[], view: View): TextRow[] {
+  const room = roomIn(view.width, view)
+  const kinds = ['decided', 'auto', 'subagent', 'undone'] as const
+  const lead = Math.max(...others.map((s) => cells(s.short) + 2 + cells(s.first)))
+  const right = columns(kinds.map((k) => column(k, others.map((s) => String(s.counts[k])))), room - lead)
+  const rows = others.map((s): PanelRow<string> => {
+    const id = `${SESSION_PRESS}${s.id}`
+    const figures = right.cells(kinds.map((k) => ({ text: String(s.counts[k]), ...(s.counts[k] > 0 ? { tone: TONE[k]!, bold: true } : {}) })))
+    return { selected: view.focused === id, cells: across([button(s.short, id), { text: `  ${s.first}`, tone: 'quiet' }], figures, room) }
+  })
+  return table({ title: 'This project', note: many(others.length, 'earlier session'), heads: right.heads, rows }, view.width, view)
+}
+
+/** What each count means, for a session that has none yet. */
+function legendPanel(legend: string[], view: View): TextRow[] {
+  const rows = legend.map((line): PanelRow<string> => {
+    const [word = '', ...rest] = clean(line).split(/(?<=^\S+)\s+/)
+    return { cells: [{ text: word.padEnd(10), tone: TONE[word] ?? 'text' }, { text: rest.join(' '), tone: 'quiet' }] }
+  })
+  return panel({ title: 'What the counts mean', rows }, view.width, view)
+}
+
+/** Everything the pane shows. */
+export function screenOf(content: Content, view: View): MinosScreen {
+  const { ledger, notes, history, earlier, where } = content
+  const { width } = view
+  const git = where?.git ?? null
+  const place = git === null ? '' : git.branch === null ? ` · @ ${git.rev.slice(0, 7)}` : ` · ${git.branch} · ${git.rev.slice(0, 7)}`
+  const counts = (['decided', 'auto', 'subagent', 'undone'] as const).map((k) => ({
+    label: k,
+    figure: String(ledger.counts[k]),
+    remark: ledger.counts[k] === 1 ? 'change' : 'changes',
+    state: ledger.counts[k] > 0 ? CLASS[k]! : 'neutral' as State,
+  }))
+  const others = earlier.filter((s) => s.short !== ledger.session).reverse()
+  const parts: Line[][] = [
+    tiles(counts, width, view),
+    ...(ledger.empty === null ? [] : [panel<string>({ title: 'This session', rows: paragraph(ledger.empty, view) }, width, view)]),
+    ...(ledger.empty === null || ledger.legend.length === 0 ? [] : [legendPanel(ledger.legend, view)]),
+    ...(ledger.files.length === 0 ? [] : [filesTable(content, view)]),
+    ...(ledger.prompts.length === 0 ? [] : [promptsTable(content, view)]),
+    ...(history === null ? [] : [opened(history, ledger, view)]),
+    ...(ledger.undone.length === 0 ? [] : [undoneTable(ledger, view)]),
+    ...(notes.length === 0 ? [] : [panel<string>({ title: 'Noted this session', rows: notes.flatMap((n) => paragraph(n.replace(/^Minos: this /, ''), view)) }, width, view)]),
+    ...(others.length === 0 ? [] : [sessionsTable(others, view)]),
+    ...(ledger.caveats.length === 0 ? [] : [panel<string>({ title: 'Good to know', rows: ledger.caveats.flatMap((c) => paragraph(c, view)) }, width, view)]),
+  ]
+  const body = parts.flatMap((part, i): Line[] => (i === 0 ? part : [BLANK, ...part]))
+  const canPress = body.some((l) => Array.isArray(l) && l.some((s) => s.press !== undefined))
+  const enter = view.focused === CLOSE_PRESS ? 'close' : 'open'
+  return {
+    head: top(where === null ? '' : `${where.project}${place}`, ...verdict(ledger.counts), view),
+    body,
+    foot: view.isTerminal && canPress ? [BLANK, footer([{ key: 'tab', does: 'move' }, { key: 'enter', does: enter }], width)] : [],
+  }
 }
 
 /**
- * The windows that fill a pane `bodyRows` tall: the rows the folded pane
- * leaves empty go to the changed files first, then to the prompts, so the
- * lists grow before anything has to scroll. `from` is kept as given.
+ * The windows that fill a pane `rows` tall: the rows the folded pane leaves
+ * empty go to the changed files first, then to the prompts, so the lists grow
+ * before anything has to scroll. `from` is kept as given.
  */
-export function fitWindows(bodyRows: number, from: { files: number; prompts: number }, ...args: Parameters<typeof paneRows>): Windows {
-  const [ledger, , , , , allFiles = false, allPrompts = false] = args
-  let spare = bodyRows - paneRows(...args).length
+export function fitWindows(rows: number, from: { files: number; prompts: number }, content: Content, view: View): Windows {
+  const { ledger, allFiles, allPrompts } = content
+  const { head, body, foot } = screenOf({ ...content, windows: FOLDED }, view)
+  let spare = rows - head.length - foot.length - body.reduce((sum, line) => sum + rowsOf(line), 0)
   const grow = (n: number, fold: number, all: boolean): number => {
     const base = Math.min(n, fold)
     // A list shown whole already has its rows, and keeps its press to fold it back.
     if (all || spare <= 0 || n <= base) return base
-    const rows = Math.min(n, base + spare)
+    const grown = Math.min(n, base + spare)
     // A list shown whole drops its toggle row, which the next list may take.
-    spare -= rows - base - (rows === n ? 1 : 0)
-    return rows
+    spare -= grown - base - (grown === n ? 1 : 0)
+    return grown
   }
   const files = grow(ledger.files.length, FILES_FOLDED, allFiles)
   const prompts = grow(ledger.prompts.length, PROMPTS_FOLDED, allPrompts)
@@ -196,144 +288,16 @@ export function fitWindows(bodyRows: number, from: { files: number; prompts: num
 }
 
 /**
- * Where a wheel tick `by` over the drawn row `at` moves a list: the list and
- * its window's new first row, or null when that row is in no list, the list
- * shows whole, or its window is already at that end, so the pane scrolls instead.
- * `counts` holds each list's length, 0 for one shown whole.
+ * Where a wheel tick `by` over a line moves a list: the list and its window's
+ * new first row, or null when that line is in no list, the list shows whole,
+ * or its window is already at that end, so the pane scrolls instead. `counts`
+ * holds each list's length, 0 for one shown whole.
  */
-export function wheel(keys: string[], at: number, by: number, windows: Windows, counts: { files: number; prompts: number }): { list: keyof Windows; from: number } | null {
-  const key = keys[at] ?? ''
-  const list = key.startsWith('file:') || key === 'files-toggle' ? 'files' : key.startsWith('prompt-') || key === 'prompts-toggle' ? 'prompts' : null
+export function wheel(line: Line | undefined, by: number, windows: Windows, counts: { files: number; prompts: number }): { list: keyof Windows; from: number } | null {
+  const id = (Array.isArray(line) ? line.find((s) => s.press !== undefined)?.press : undefined) ?? ''
+  const list = id.startsWith(FILE_PRESS) || id === FILES_PRESS ? 'files' : id.startsWith(PROMPT_PRESS) || id === PROMPTS_PRESS ? 'prompts' : null
   if (list === null) return null
   const now = within(windows[list], counts[list])
   const from = within({ ...now, from: now.from + by }, counts[list]).from
   return from === now.from ? null : { list, from }
-}
-
-/** Everything the pane shows, as rows `room` wide. */
-export function paneRows(
-  ledger: MinosLedger,
-  notes: string[],
-  history: MinosHistory | null,
-  room: number,
-  earlier: MinosSession[] = [],
-  allFiles = false,
-  allPrompts = false,
-  windows: Windows = FOLDED,
-  where: MinosHead | null = null,
-): Row[] {
-  const tier = tierOf(room)
-  const out: Row[] = []
-  const gap = (key: string) => out.push(row(key, [], room))
-  /** A card's title rule, with a blank row below it before the card's content. */
-  const card = (key: string, glyph: string, name: string, note: string) => {
-    out.push(ruleRow(key, glyph, name, note, room))
-    gap(`space:${key}`)
-  }
-  // The project and where its checkout stands, as the Knossos pane heads itself: a blank row above
-  // (none when narrow), then, set in from the edge, the name in bold and the branch and commit, dim.
-  const git = where?.git ?? null
-  const head: Segment[] = [
-    { text: spaces(tier === 'narrow' ? 1 : 2) },
-    { text: where?.project ?? 'Minos', bold: true, color: HEADING },
-    ...(git === null ? [] : [{ text: `  ${git.branch === null ? '@ ' : `${git.branch} · `}${git.rev.slice(0, 7)}`, dim: true }]),
-  ]
-  if (tier !== 'narrow') gap('head-top')
-  out.push(row('head', head, room))
-  // Below the header a blank row and a rule across the pane, as Knossos closes its own, then room before the tiles.
-  gap('head-end')
-  out.push({ key: 'head-rule', segments: [{ text: '─'.repeat(room), color: FRAME }] })
-  gap('head-gap')
-  out.push(...tileRows(ledger.counts, room, tier))
-
-  if (ledger.empty !== null) {
-    gap('empty-gap')
-    out.push(row('empty', [{ text: '  ' }, { text: ledger.empty, dim: true }], room))
-    if (ledger.legend.length > 0) {
-      gap('legend-gap')
-      card('legend-head', '◇', 'What the counts mean', '')
-      ledger.legend.forEach((line, i) => {
-        const [word = '', ...rest] = line.split(/(?<=^\S+)\s+/)
-        const hue = (HUE as Record<string, string>)[word]
-        out.push(row(`legend-${i}`, [{ text: '  ' }, { text: word.padEnd(10), ...(hue === undefined ? {} : { color: hue }) }, { text: rest.join(' '), dim: true }], room))
-      })
-    }
-  }
-
-  if (ledger.files.length > 0) {
-    gap('files-gap')
-    const n = ledger.files.length
-    card('files-head', '≡', 'Changed without asking', `${n} ${n === 1 ? 'file' : 'files'} · press one for its history`)
-    // The most recent first; past the window the rest wait behind a press or the wheel, so a busy session cannot push every other card off the pane.
-    const at = within(windows.files, n)
-    const shown = allFiles ? ledger.files : ledger.files.slice(at.from, at.from + at.rows)
-    for (const f of shown) out.push(fileRow(f, room))
-    if (n > at.rows) out.push(toggleRow('files-toggle', FILES_PRESS, allFiles, n, at, room))
-  }
-
-  if (ledger.prompts.length > 0) {
-    gap('prompts-gap')
-    const n = ledger.prompts.length
-    card('prompts-head', '›', 'By prompt', `${n} ${n === 1 ? 'prompt' : 'prompts'} changed something · press one for its files`)
-    const at = within(windows.prompts, n)
-    const shown = allPrompts ? ledger.prompts : ledger.prompts.slice(at.from, at.from + at.rows)
-    for (const p of shown) {
-      const right: Segment[] = [{ text: p.summary, dim: true }]
-      const lead: Segment[] = [{ text: '  ' }, { text: p.ref, press: `${PROMPT_PRESS}${p.ref}` }, { text: '  ' }]
-      const room2 = room - width(lead) - width(right) - 2
-      const said: Segment[] = room2 >= 8 ? [{ text: fit(p.text, room2) }, { text: spaces(room2 - cells(fit(p.text, room2)) + 2) }] : [{ text: '  ' }]
-      out.push(row(`prompt-${p.ref}`, [...lead, ...said, ...right], room))
-    }
-    if (n > at.rows) out.push(toggleRow('prompts-toggle', PROMPTS_PRESS, allPrompts, n, at, room))
-  }
-
-  if (history !== null) {
-    gap('history-gap')
-    const lines = history.text === '' ? [] : history.text.split('\n')
-    const edits = history.edits ?? []
-    const title = history.file.startsWith('session ') ? `Ledger of ${history.file}` : history.file.startsWith('prompt ') ? history.file : 'Edits'
-    const note = edits.length > 0 ? `${edits.length} ${edits.length === 1 ? 'change' : 'changes'}` : ''
-    card('history-head', '◇', title, note)
-    out.push(row('history-close', [{ text: '  ' }, { text: '× close', dim: true, press: CLOSE_PRESS }], room))
-    lines.forEach((l, i) => out.push(row(`history-${i}`, [{ text: `  ${l}` }], room)))
-    edits.forEach((e, i) => out.push(...editRows(e, i, room)))
-  }
-
-  if (ledger.undone.length > 0) {
-    gap('undone-gap')
-    card('undone-head', '↻', 'Did not survive', `${ledger.undone.length}`)
-    ledger.undone.forEach((u, i) => {
-      const { dir, name } = fitPath(u.shown, Math.max(4, Math.floor(room / 2)))
-      out.push(row(`undone-${i}`, [{ text: '  ' }, { text: dir, dim: true }, { text: name }, { text: `  ${u.verb} ${u.endedAt}`, color: HUE.undone }, { text: ` · made ${u.at} (${u.prompt})`, dim: true }], room))
-    })
-  }
-
-  if (notes.length > 0) {
-    gap('notes-gap')
-    card('notes-head', '✎', 'Noted this session', `${notes.length}`)
-    notes.forEach((note, i) => out.push(row(`note-${i}`, [{ text: '  ' }, { text: '↻ ', color: HUE.undone }, { text: note.replace(/^Minos: this /, '') }], room)))
-  }
-
-  const others = earlier.filter((s) => s.short !== ledger.session).reverse()
-  if (others.length > 0) {
-    gap('project-gap')
-    card('project-head', '◷', 'This project', `${others.length} earlier ${others.length === 1 ? 'session' : 'sessions'} · press one for its ledger`)
-    for (const s of others) {
-      const c = s.counts
-      const figures: Segment[] = (['decided', 'auto', 'subagent', 'undone'] as const).flatMap((k, i): Segment[] => [
-        ...(i === 0 ? [] : [{ text: ' · ', dim: true }]),
-        { text: String(c[k]), ...(c[k] > 0 ? { color: HUE[k], bold: true } : { dim: true }) },
-        { text: ` ${k}`, dim: true },
-      ])
-      const lead: Segment[] = [{ text: '  ' }, { text: s.short, press: `${SESSION_PRESS}${s.id}` }, { text: `  ${s.first}`, dim: true }]
-      const spare = room - width(lead) - width(figures)
-      out.push(row(`project-${s.id}`, spare >= 2 ? [...lead, { text: spaces(spare) }, ...figures] : [...lead, { text: '  ' }, ...figures], room))
-    }
-  }
-
-  if (ledger.caveats.length > 0) {
-    gap('caveats-gap')
-    ledger.caveats.forEach((c, i) => out.push(...wrapped(`caveat-${i}`, c, room)))
-  }
-  return out
 }

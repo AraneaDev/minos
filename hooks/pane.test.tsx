@@ -1,4 +1,6 @@
+import type { On } from 'claude-code'
 import { expect, mock, test } from 'claude-code/testing'
+import type { Engine } from 'claude-code/testing'
 
 import { engine, start } from './testkit'
 import type { Run } from './testkit'
@@ -53,13 +55,11 @@ test('/minos opens the pane and it shows the ledger the CLI prints, on every sur
   await clock.settle()
   for (const surface of ['terminal', 'desktop'] as const) {
     const ui = await $.ui.mount({ ...PANE, surface })
-    expect((await ui.find({ type: 'Text', text: /^repo$/ }))?.text).toBe('repo')
-    expect((await ui.find({ type: 'Text', text: /main · 857857f/ }))?.text).toBe('  main · 857857f')
+    expect((await ui.find({ type: 'Text', text: /main · 857857f/ }))?.text).toBe('repo · main · 857857f')
     expect(await ui.find({ type: 'Text', text: /session sess-1/ })).toBeUndefined()
     expect((await ui.find({ key: 'file:/repo/src/a.ts' }))?.text).toContain('a.ts')
-    expect(await ui.find({ type: 'Text', text: /· 1 change/ })).toBeDefined()
-    expect(await ui.find({ type: 'Text', text: /replaced 18:58/ })).toBeDefined()
-    expect(await ui.find({ type: 'Text', text: /made 18:51 \(prompt 2\)/ })).toBeDefined()
+    expect((await ui.find({ type: 'Text', text: /replaced 18:58/ }))?.text).toMatch(/replaced 18:58$/)
+    expect((await ui.find({ type: 'Text', text: /18:51 \(prompt 2\)/ }))?.text).toMatch(/18:51 \(prompt 2\)$/)
     await ui.unmount()
   }
 })
@@ -92,7 +92,7 @@ test('the pane says so when Minos could not run', async ($, on) => {
   await $.command.run(OPEN)
   await clock.settle()
   const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
-  expect((await ui.find({ type: 'Text', text: /could not run/ }))?.text).toContain('minos: something broke')
+  expect((await ui.find({ type: 'Text', text: /Minos could not run/ }))?.text).toContain('minos: something broke')
   await ui.unmount()
 })
 
@@ -136,7 +136,7 @@ test('a malformed ledger is shown as a failure, not drawn', async ($, on) => {
   await $.command.run(OPEN)
   await clock.settle()
   const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
-  expect((await ui.find({ type: 'Text', text: /could not run/ }))?.text).toContain('did not read as JSON')
+  expect((await ui.find({ type: 'Text', text: /Minos could not run/ }))?.text).toContain('did not read as JSON')
   await ui.unmount()
 })
 
@@ -212,4 +212,93 @@ test('a Claude Code that refuses backgroundColor still opens the pane, on its ow
   await start($)
   expect(JSON.stringify(await $.command.run(OPEN))).toContain('Minos pane opened.')
   expect(backgrounds).toEqual([undefined])
+})
+
+/** The open pane, `bodyRows` high beside the chat and with the keyboard. */
+async function opened($: Engine, on: On, bodyRows = 60) {
+  on('ui.open', () => ({ value: { isPlaced: true } }))
+  const clock = mock.clock(on)
+  await start($)
+  await $.command.run(OPEN)
+  await clock.settle()
+  return $.ui.mount({ ...PANE, surface: 'terminal', props: { ...PANE.props, isFocused: true, scroll: { offset: 0, bodyRows } } })
+}
+
+test('the pane has the brand colours in the dark and light themes, and follows a theme picked while it is open', async ($, on) => {
+  engine(on, cli)
+  const ui = await opened($, on)
+  const mark = async () => (await ui.find({ type: 'Text', text: /^記$/u }))?.props.color
+  expect(await mark()).toBe('#3bff9e')
+  await $.config.set({ key: 'theme', value: 'light' } as never)
+  expect(await mark()).toBe('#00744a')
+  await $.config.set({ key: 'theme', value: 'auto' } as never)
+  expect(await mark()).toBe('suggestion')
+  await ui.unmount()
+})
+
+test('the keyboard goes along: into what a button opens, and back to that button', async ($, on) => {
+  const { focus } = engine(on, cli)
+  const ui = await opened($, on)
+  for (const id of ['file:/repo/src/a.ts', 'prompt:prompt 1', 'session:old-1']) {
+    await ui.press({ key: id })
+    await ui.press({ key: 'history:close' })
+    expect(focus.splice(0)).toEqual(['history:close', id])
+  }
+  await ui.unmount()
+})
+
+test('the row with the keyboard is lit', async ($, on) => {
+  engine(on, cli)
+  const ui = await opened($, on)
+  const lit = async () => (await ui.findAll({ type: 'Text' })).filter((t) => t.text === '▎' && t.props.backgroundColor === '#16352d').length
+  expect(await lit()).toBe(0)
+  await $.ui.focus({ requestId: 'minos-ledger', element: 'file:/repo/src/a.ts', origin: { kind: 'person' } } as never)
+  expect(await lit()).toBe(1)
+  await ui.unmount()
+})
+
+for (const [version, scrolls] of [['2.1.337', 1], ['2.1.336', 0]] as const) {
+  test(`on ${version} the keys stand on the last row, and a long pane ${scrolls ? 'scrolls between header and keys' : 'scrolls whole'}`, async ($, on) => {
+    engine(on, cli, { version })
+    const high = await opened($, on, 70)
+    const rows = async (ui: typeof high) => (await ui.findAll({ type: 'Box' })).filter((b) => b.props.height === 1)
+    const inside = async (ui: typeof high) => (await ui.findAll({ type: 'Box' })).filter((b) => b.props.overflowY === 'scroll').length
+    expect(await rows(high)).toHaveLength(70)
+    expect((await rows(high)).at(-1)?.text).toMatch(/enter/)
+    expect(await inside(high)).toBe(0)
+    await high.unmount()
+    const low = await $.ui.mount({ ...PANE, surface: 'terminal', props: { ...PANE.props, scroll: { offset: 0, bodyRows: 12 } } })
+    expect(await inside(low)).toBe(scrolls)
+    await low.unmount()
+  })
+}
+
+test('the wheel moves the list under the pointer, also when the pane itself is scrolled', async ($, on) => {
+  const files = Array.from({ length: 30 }, (_, i) => ({ file: `/repo/f${i}.ts`, shown: `f${i}.ts`, label: 'auto', changes: '1 change' }))
+  const long = JSON.stringify({ display: { ...DISPLAY, files } })
+  engine(on, (run) => (run.argv[2] === 'ledger' && run.argv[0] !== 'git' ? { exitCode: 0, stdout: long } : cli(run)))
+  on('ui.scroll', () => ({}))
+  await (await opened($, on, 20)).unmount()
+  const ui = await $.ui.mount({ ...PANE, surface: 'terminal', props: { ...PANE.props, scroll: { offset: 4, bodyRows: 20 } } })
+  const first = async () => (await ui.findAll({ type: 'Button' })).find((b) => b.key?.startsWith('file:'))?.key
+  const wheelAt = (row: number) => $.ui.scroll({ requestId: 'minos-ledger', by: 3, origin: { kind: 'person' }, pointer: { column: 5, row } } as never)
+  expect(await first()).toBe('file:/repo/f0.ts')
+  // Row 0 is the header and the last one the keys: both stand still over the list that scrolls beneath them.
+  await wheelAt(0)
+  await wheelAt(19)
+  expect(await first()).toBe('file:/repo/f0.ts')
+  await wheelAt(8)
+  expect(await first()).toBe('file:/repo/f3.ts')
+  await ui.unmount()
+})
+
+test('the light follows the keyboard when the pane moves it itself', async ($, on) => {
+  engine(on, cli)
+  const ui = await opened($, on)
+  const lit = async () => (await ui.findAll({ type: 'Button' })).filter((b) => JSON.stringify(b).includes('#16352d')).map((b) => b.key)
+  await $.ui.focus({ requestId: 'minos-ledger', element: 'file:/repo/src/a.ts', origin: { kind: 'person' } } as never)
+  expect(await lit()).toEqual(['file:/repo/src/a.ts'])
+  await ui.press({ key: 'file:/repo/src/a.ts' })
+  expect(await lit()).toEqual(['history:close'])
+  await ui.unmount()
 })
