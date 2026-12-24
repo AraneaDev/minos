@@ -1,7 +1,7 @@
 {
   "name": "minos",
   "displayName": "Minos",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Review edits in a Claude Code session, including edits that were later reverted, and see which changes required approval.",
   "author": {
     "name": "AraneaDev",
