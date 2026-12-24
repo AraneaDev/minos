@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.0](https://github.com/AraneaDev/minos/compare/v1.0.0...v1.1.0) (2026-12-24)
+
+
+### Features
+
+* draw the pane in the AraneaDev house style ([#49](https://github.com/AraneaDev/minos/issues/49)) ([0343ad1](https://github.com/AraneaDev/minos/commit/0343ad1be0b663e15daf7bac49690222739d8436))
+
 ## [1.0.0](https://github.com/AraneaDev/minos/compare/v0.0.18...v1.0.0) (2026-12-15)
 
 
