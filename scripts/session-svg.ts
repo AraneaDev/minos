@@ -13,7 +13,7 @@
  * (its changes and their diffs, from `minos file --json`). The prompt box and
  * the mode line sit under both, as in the terminal.
  *
- * Usage: bun run scripts/session-svg.ts <transcript.jsonl> <session> <project> <out.svg> [file to open]
+ * Usage: bun run scripts/session-svg.ts <transcript.jsonl> <session> <project> <out.svg> [file to open] [light]
  */
 import { cells, fit } from '../hooks/kit/cells'
 import { paint as painted } from '../hooks/kit/paint'
@@ -22,24 +22,23 @@ import { FOLDED, fitWindows, rowsOf, screenOf } from '../hooks/layout'
 import type { Content, Line as PaneLine } from '../hooks/layout'
 import type { MinosEdit, MinosHead, MinosHistory, MinosLedger, MinosSession } from '../types'
 
-const GROUND = '#10151d'
-const BODY = '#b8c0cb'
-const DIM = '#63707f'
-const BONE = '#ece5d5'
-const FRAME = '#3a4553'
-const CLAUDE = '#d97757'
-const ADDED_BG = '#1d3326'
-const REMOVED_BG = '#3a1f22'
-const THEME: Record<string, string> = {
-  success: '#7fb3a3',
-  warning: '#d8a13f',
-  suggestion: '#9a8fd0',
-  error: '#cf6a63',
-  subtle: FRAME,
-  claude: CLAUDE,
-  inactive: DIM,
-  text: BONE,
-}
+/** Claude Code's dark or light theme: an SVG cannot follow a terminal's theme, so each has its own image. */
+const SET = process.argv[7] === 'light' ? 'light' : 'dark'
+
+/** What Claude Code draws the conversation in, and what a terminal in that theme has behind it. */
+const { ground: GROUND, body: BODY, dim: DIM, bone: BONE, frame: FRAME, addedBg: ADDED_BG, removedBg: REMOVED_BG, ...ROLES } = {
+  dark: {
+    ground: '#10151d', body: '#b8c0cb', dim: '#7d8896', bone: '#ece5d5', frame: '#3a4553', addedBg: '#1d3326', removedBg: '#3a1f22',
+    success: '#7fb3a3', suggestion: '#9a8fd0', error: '#cf6a63',
+  },
+  light: {
+    ground: '#ffffff', body: '#3b4450', dim: '#667080', bone: '#14181d', frame: '#c5ccd4', addedBg: '#dff3e4', removedBg: '#fbe3e4',
+    success: '#1f7a4d', suggestion: '#5a48c2', error: '#b3303f',
+  },
+}[SET]
+const THEME: Record<string, string> = ROLES
+/** The coloured edge of a block, a quarter of a cell wide: drawn as a rectangle, since fonts leave gaps between the rows. */
+const EDGE = '▎'
 
 const FONT_SIZE = 13
 const LINE_HEIGHT = 19
@@ -52,7 +51,7 @@ const CHAT = 84
 const GAP = 3
 const PANE = 80
 /** Rows the chat and pane share above the prompt box. */
-const BODY_ROWS = 40
+const BODY_ROWS = 46
 
 /** A run of text and how it looks: one of Claude Code's theme colours, or a colour of the pane itself. */
 type Segment = { text: string; color?: string; bold?: boolean; dim?: boolean; italic?: boolean; fill?: string }
@@ -190,16 +189,16 @@ async function headOf(dir: string): Promise<MinosHead> {
 }
 const where = await headOf(project)
 // The lists grown into the pane's rows, as the mod sizes them for a pane BODY_ROWS tall.
-const view = { width: PANE - 2, roomy: false, focused: null, isTerminal: true }
+const view = { width: PANE - 4, roomy: true, focused: null, isTerminal: true }
 const content: Content = { ledger, notes: [], history, earlier: sessions, allFiles: false, allPrompts: false, windows: FOLDED, where }
 const windows = fitWindows(BODY_ROWS, { files: 0, prompts: 0 }, content, view)
 const screen = stand(screenOf({ ...content, windows }, view), BODY_ROWS, rowsOf)
 const shownLines: PaneLine[] = [...screen.head, ...screen.body, ...screen.foot]
 const pane: Line[] = shownLines.flatMap((line): Line[] => {
   if (!Array.isArray(line)) return codeLines(line.source)
-  const [row = []] = indent([line], 1)
+  const [row = []] = indent([line], 2)
   return [{ runs: row.map((s) => {
-    const { color, backgroundColor, bold } = painted(s, 'dark')
+    const { color, backgroundColor, bold } = painted(s, SET)
     return { text: s.text, ...(color === undefined ? {} : { color }), ...(backgroundColor === undefined ? {} : { fill: backgroundColor }), ...(bold ? { bold } : {}) }
   }) }]
 })
@@ -225,9 +224,10 @@ const text = (line: Line, row: number, col: number, span: number) => {
   let from = col
   for (const s of line.runs) {
     if (s.fill !== undefined) drawn.push(`  <rect x="${x(from)}" y="${y(row) - LINE_HEIGHT + 6}" width="${cells(s.text) * CHAR_WIDTH}" height="${LINE_HEIGHT}" fill="${s.fill}"/>`)
+    if (s.text === EDGE) drawn.push(`  <rect x="${x(from)}" y="${y(row) - LINE_HEIGHT + 6}" width="${CHAR_WIDTH / 4}" height="${LINE_HEIGHT}" fill="${s.color ?? BODY}"/>`)
     from += cells(s.text)
   }
-  const spans = line.runs.map((s) => `<tspan ${paint(s)}>${escapeXml(s.text)}</tspan>`).join('')
+  const spans = line.runs.map((s) => `<tspan ${paint(s)}>${escapeXml(s.text === EDGE ? ' ' : s.text)}</tspan>`).join('')
   if (spans !== '') drawn.push(`  <text x="${x(col)}" y="${y(row)}" xml:space="preserve">${spans}</text>`)
 }
 tail.forEach((line, i) => text(line, i, 0, CHAT))
