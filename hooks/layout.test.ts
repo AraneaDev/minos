@@ -1,8 +1,10 @@
 import { expect, test } from 'claude-code/testing'
 
-import { FOLDED, fitWindows, paneRows, tierOf, wheel } from './layout'
-import { cells, fitPath } from './text'
 import type { MinosLedger } from '../types'
+import { cells } from './kit/cells'
+import { FOLDED, fitWindows, notice, rowsOf, screenOf, wheel } from './layout'
+import type { Content, Line, MinosScreen, View } from './layout'
+import { fitPath } from './text'
 
 const LEDGER: MinosLedger = {
   session: 'ab263592',
@@ -27,24 +29,57 @@ const EARLIER = [
   { id: 'ab263592-x', short: 'ab263592', first: '2026-10-23 21:31', last: '2026-10-23 21:40', counts: { decided: 0, auto: 1, subagent: 0, undone: 0 } },
 ]
 const NOTES = ['Minos: this replaced the change to src/a.ts made at 21:32 for prompt 1']
-const rowWidth = (r: { segments: { text: string }[] }) => r.segments.reduce((n, s) => n + cells(s.text), 0)
+const HISTORY = {
+  file: '/repo/src/a.ts',
+  text: '',
+  edits: [
+    { at: '21:32', kind: 'edit', attestation: 'auto', prompt: 'prompt 1', diff: '@@ -3,1 +3,1 @@\n-a\n+b', numbered: true, cut: 0 },
+    { at: '21:33', kind: 'edit', attestation: 'subagent', prompt: '(unattributed)', diff: '-x\n+y', numbered: false, cut: 4 },
+  ],
+}
+const MANY: MinosLedger = {
+  ...LEDGER,
+  files: Array.from({ length: 30 }, (_, i) => ({ file: `/repo/f${i}.ts`, shown: `f${i}.ts`, label: 'auto' as const, changes: '1 change' })),
+  prompts: Array.from({ length: 20 }, (_, i) => ({ ref: `prompt ${i + 1}`, text: `ask ${i + 1}`, summary: '1 file · 1 change', files: [`f${i}.ts`] })),
+}
 
-test('every row is exactly as wide as the pane, narrow, medium and wide', () => {
-  for (const room of [44, 79, 100, 160]) {
-    const rows = [
-      ...paneRows(LEDGER, NOTES, { file: '/repo/src/a.ts', text: 'src/a.ts: 3 operations in this session' }, room, EARLIER),
-      ...paneRows({ ...LEDGER, files: [], undone: [], empty: 'No changes yet.' }, [], null, room, EARLIER),
-    ]
-    for (const r of rows) if (r.code === undefined) expect(rowWidth(r)).toBe(room)
+const of = (over: Partial<Content> = {}): Content => ({ ledger: LEDGER, notes: [], history: null, earlier: [], allFiles: false, allPrompts: false, windows: FOLDED, where: null, ...over })
+const at = (over: Partial<View> = {}): View => ({ width: 100, roomy: false, focused: null, isTerminal: true, ...over })
+const lines = ({ head, body, foot }: MinosScreen): Line[] => [...head, ...body, ...foot]
+const textOf = (line: Line): string => (Array.isArray(line) ? line.map((s) => s.text).join('') : '')
+const text = (screen: MinosScreen): string => lines(screen).map(textOf).join('\n')
+const presses = (screen: MinosScreen): string[] => lines(screen).flatMap((l) => (Array.isArray(l) ? l.flatMap((s) => (s.press === undefined ? [] : [s.press])) : []))
+const found = (screen: MinosScreen, part: string): string => text(screen).split('\n').find((l) => l.includes(part)) ?? ''
+
+test('no line is ever wider than the pane, and no name gets control over the terminal', () => {
+  const odd = { ...LEDGER, files: [...LEDGER.files, { file: '/repo/🇳🇱/𠮷𠮷𠮷𠮷.md', shown: '🇳🇱/𠮷𠮷\u001b[31m𠮷𠮷.md', label: 'auto' as const, changes: '1 change' }] }
+  const wrong: string[] = []
+  for (let width = 20; width <= 160; width++) {
+    const view = at({ width, roomy: width >= 60 })
+    for (const screen of [
+      screenOf(of({ ledger: odd, notes: NOTES, history: HISTORY, earlier: EARLIER, where: { project: 'minos', git: { branch: 'main', rev: '857857fdaa51' } } }), view),
+      screenOf(of({ history: { file: 'session ab', text: 'x'.repeat(200) } }), view),
+      screenOf(of({ ledger: { ...LEDGER, files: [], prompts: [], undone: [], empty: 'No changes yet.' }, earlier: EARLIER }), view),
+      notice('wrong', 'could not run', 'y'.repeat(300), view),
+    ]) wrong.push(...lines(screen).map(textOf).filter((t) => cells(t) > width || t.includes('\u001b')))
   }
+  expect(wrong).toEqual([])
 })
 
-test('narrow, the tiles fold into one summary line; wider, they are a framed band', () => {
-  expect(tierOf(60)).toBe('narrow')
-  const narrow = paneRows(LEDGER, [], null, 60).filter((r) => r.key.startsWith('tiles'))
-  expect(narrow.map((r) => r.key)).toEqual(['tiles-line'])
-  const wide = paneRows(LEDGER, [], null, 120).filter((r) => r.key.startsWith('tiles'))
-  expect(wide.map((r) => r.key)).toEqual(['tiles-top', 'tiles-value', 'tiles-label', 'tiles-end'])
+test('the header names the project, where its checkout stands, and what nobody was asked about', () => {
+  const first = (where: Content['where'], counts = LEDGER.counts) => textOf(screenOf(of({ where, ledger: { ...LEDGER, counts } }), at()).head[0]!)
+  expect(first({ project: 'minos', git: { branch: 'main', rev: '857857fdaa51' } })).toMatch(/^記 {2}minos {2}minos · main · 857857f .*▲ 12 not asked$/u)
+  expect(first({ project: 'minos', git: { branch: null, rev: '857857fdaa51' } })).toContain('minos · @ 857857f')
+  expect(first(null)).toMatch(/^記 {2}minos +▲/u)
+  expect(first(null, { decided: 3, auto: 0, subagent: 0, undone: 0 })).toContain('● nothing unasked')
+  expect(first(null, { decided: 3, auto: 0, subagent: 2, undone: 0 })).toContain('● 2 by subagents')
+  expect(first(null, { decided: 0, auto: 0, subagent: 0, undone: 0 })).toContain('● no changes')
+})
+
+test('the four counts are tiles in the colour of what they mean, and quiet at zero', () => {
+  const edges = (counts: MinosLedger['counts']) => (screenOf(of({ ledger: { ...LEDGER, counts } }), at({ roomy: true })).body[0] as { text: string; tone?: string }[]).filter((s) => s.text === '▎').map((s) => s.tone)
+  expect(edges({ decided: 1, auto: 1, subagent: 1, undone: 1 })).toEqual(['good', 'look', 'second', 'wrong'])
+  expect(edges({ decided: 0, auto: 0, subagent: 0, undone: 0 })).toEqual(['second', 'second', 'second', 'second'])
 })
 
 test('a long path is cut in its folders, never in the file name', () => {
@@ -54,148 +89,114 @@ test('a long path is cut in its folders, never in the file name', () => {
   expect(cells(dir) + cells(name)).toBeLessThanOrEqual(50)
 })
 
-test('each file name is pressable, and a card title carries its count', () => {
-  const rows = paneRows(LEDGER, [], null, 100)
-  const presses = rows.flatMap((r) => r.segments.filter((s) => s.press?.startsWith('file:') === true).map((s) => s.press))
-  expect(presses).toEqual(['file:/repo/src/a.ts', 'file:/repo/content/en/blog/a-very-long-directory-name/judging-an-ai-safety-sprint.md'])
-  const head = rows.find((r) => r.key === 'files-head')!
-  expect(head.segments.map((s) => s.text).join('')).toContain('Changed without asking')
-  expect(head.segments.map((s) => s.text).join('')).toContain('2 files')
-})
-
-test('an empty session shows what the counts mean, and the project lists the other sessions, pressable', () => {
-  const rows = paneRows({ ...LEDGER, files: [], undone: [], empty: 'No changes yet.' }, [], null, 100, EARLIER)
-  expect(rows.some((r) => r.key === 'legend-head')).toBe(true)
-  expect(rows.filter((r) => r.key.startsWith('legend-') && r.key !== 'legend-head' && r.key !== 'legend-gap')).toHaveLength(2)
-  const project = rows.filter((r) => r.key.startsWith('project-') && r.key !== 'project-head' && r.key !== 'project-gap')
-  // The current session is left out of the list.
-  expect(project.map((r) => r.key)).toEqual(['project-aaaa1111-x'])
-  expect(project[0]!.segments.find((s) => s.press !== undefined)?.press).toBe('session:aaaa1111-x')
-  // With changes in the session, the legend gives way to them.
-  expect(paneRows(LEDGER, [], null, 100, EARLIER).some((r) => r.key === 'legend-head')).toBe(false)
-})
-
-test('flags and supplementary CJK ideographs take two cells, and the pane still fits', () => {
-  expect(cells('🇳🇱')).toBe(2)
-  expect(cells('𠮷')).toBe(2)
-  const wide = { ...LEDGER, files: [{ file: '/repo/🇳🇱/𠮷𠮷𠮷𠮷.md', shown: '🇳🇱/𠮷𠮷𠮷𠮷.md', label: 'auto' as const, changes: '1 change' }] }
-  for (const room of [44, 100]) for (const r of paneRows(wide, [], null, room)) expect(rowWidth(r)).toBe(room)
-})
-
 test('when only the file name fits, an ellipsis stands for the dropped folders', () => {
   expect(fitPath('a/b/name.ts', 8)).toEqual({ dir: '…', name: 'name.ts' })
   expect(fitPath('a/b/name.ts', 6)).toEqual({ dir: '', name: 'name.…' })
 })
 
-test('a long file list folds after ten, behind a press that shows them all', () => {
-  const many = { ...LEDGER, files: Array.from({ length: 14 }, (_, i) => ({ file: `/repo/f${i}.ts`, shown: `f${i}.ts`, label: 'auto' as const, changes: '1 change' })) }
-  const folded = paneRows(many, [], null, 100)
-  expect(folded.filter((r) => r.key.startsWith('file:'))).toHaveLength(10)
-  const toggle = folded.find((r) => r.key === 'files-toggle')!
-  expect(toggle.segments.map((s) => s.text).join('')).toContain('show all 14 · 4 more')
-  expect(toggle.segments.find((s) => s.press !== undefined)?.press).toBe('files:toggle')
-  const open = paneRows(many, [], null, 100, [], true)
-  expect(open.filter((r) => r.key.startsWith('file:'))).toHaveLength(14)
-  expect(open.find((r) => r.key === 'files-toggle')!.segments.map((s) => s.text).join('')).toContain('show fewer')
+test('each file name is pressable, with who changed it and how often at the right', () => {
+  const screen = screenOf(of(), at())
+  expect(presses(screen).filter((p) => p.startsWith('file:'))).toEqual(['file:/repo/src/a.ts', 'file:/repo/content/en/blog/a-very-long-directory-name/judging-an-ai-safety-sprint.md'])
+  expect(found(screen, 'CHANGED WITHOUT ASKING')).toMatch(/2 files .*BY +CHANGES $/)
+  expect(found(screen, 'src/a.ts')).toMatch(/● src\/a\.ts +auto +3 $/)
 })
 
-test('the prompts card lists each prompt, pressable, with what it changed against the right edge', () => {
-  const rows = paneRows(LEDGER, [], null, 100)
-  const prompt = rows.find((r) => r.key === 'prompt-prompt 2')!
-  expect(prompt.segments.find((s) => s.press !== undefined)?.press).toBe('prompt:prompt 2')
-  const text = prompt.segments.map((s) => s.text).join('')
-  expect(text).toContain('make the mailer')
-  expect(text.trimEnd().endsWith('1 file · 2 changes')).toBe(true)
-  for (const room of [44, 160]) for (const r of paneRows(LEDGER, [], null, room)) expect(rowWidth(r)).toBe(room)
+test('an empty session shows what the counts mean, and the project lists the other sessions, pressable', () => {
+  const empty = { ...LEDGER, files: [], prompts: [], undone: [], empty: 'No changes yet.' }
+  const screen = screenOf(of({ ledger: empty, earlier: EARLIER }), at())
+  expect(text(screen)).toContain('No changes yet.')
+  expect(text(screen)).toContain('WHAT THE COUNTS MEAN')
+  // The current session is left out of the list.
+  expect(presses(screen)).toEqual(['session:aaaa1111-x'])
+  expect(found(screen, 'THIS PROJECT')).toMatch(/DECIDED +AUTO +SUBAGENT +UNDONE $/)
+  expect(found(screen, 'aaaa1111')).toMatch(/2026-10-22 09:00 +0 +4 +2 +1 $/)
+  // With changes in the session, the legend gives way to them.
+  expect(text(screenOf(of(), at()))).not.toContain('WHAT THE COUNTS MEAN')
+})
+
+test('a long file list folds after ten, behind a press that shows them all', () => {
+  const many = { ...LEDGER, files: MANY.files.slice(0, 14) }
+  const files = (screen: MinosScreen) => presses(screen).filter((p) => p.startsWith('file:'))
+  const folded = screenOf(of({ ledger: many }), at())
+  expect(files(folded)).toHaveLength(10)
+  expect(text(folded)).toContain('show all 14 · 4 more')
+  expect(presses(folded)).toContain('files:toggle')
+  const open = screenOf(of({ ledger: many, allFiles: true }), at())
+  expect(files(open)).toHaveLength(14)
+  expect(text(open)).toContain('show fewer')
+})
+
+test('the prompts are listed, pressable, with what each changed against the right edge', () => {
+  const screen = screenOf(of(), at())
+  expect(presses(screen)).toContain('prompt:prompt 2')
+  expect(found(screen, 'prompt 2')).toMatch(/make the mailer.* 1 file · 2 changes $/)
 })
 
 test('an opened file shows each change as a header and a diff block for Claude Code to draw', () => {
-  const history = {
-    file: '/repo/src/a.ts',
-    text: '',
-    edits: [
-      { at: '21:32', kind: 'edit', attestation: 'auto', prompt: 'prompt 1', diff: '@@ -3,1 +3,1 @@\n-a\n+b', numbered: true, cut: 0 },
-      { at: '21:33', kind: 'edit', attestation: 'subagent', prompt: '(unattributed)', diff: '-x\n+y', numbered: false, cut: 4 },
-    ],
-  }
-  const rows = paneRows(LEDGER, [], history, 100)
-  const blocks = rows.filter((r) => r.code !== undefined)
-  expect(blocks.map((r) => r.code)).toEqual([
-    { source: '@@ -3,1 +3,1 @@\n-a\n+b', diff: true },
-    { source: '-x\n+y', diff: false },
+  const screen = screenOf(of({ history: HISTORY }), at())
+  const blocks = screen.body.filter((l) => !Array.isArray(l))
+  expect(blocks).toEqual([
+    { source: '@@ -3,1 +3,1 @@\n-a\n+b', isNumbered: true },
+    { source: '-x\n+y', isNumbered: false },
   ])
-  const head = rows.find((r) => r.key === 'edit-1')!.segments.map((s) => s.text).join('')
-  expect(head).toContain('21:33')
-  expect(head).toContain('4 more lines not shown')
-  expect(rows.find((r) => r.key === 'history-head')!.segments.map((s) => s.text).join('')).toContain('2 changes')
+  // Claude Code does not draw the line that only says where the change stands.
+  expect(blocks.map(rowsOf)).toEqual([2, 2])
+  expect(found(screen, 'EDITS')).toContain('src/a.ts · 2 changes')
+  expect(found(screen, '21:33')).toContain('4 more lines not shown')
+  expect(presses(screen)).toContain('history:close')
 })
-
-const MANY: MinosLedger = {
-  ...LEDGER,
-  files: Array.from({ length: 30 }, (_, i) => ({ file: `/repo/f${i}.ts`, shown: `f${i}.ts`, label: 'auto' as const, changes: '1 change' })),
-  prompts: Array.from({ length: 20 }, (_, i) => ({ ref: `prompt ${i + 1}`, text: `ask ${i + 1}`, summary: '1 file · 1 change', files: [`f${i}.ts`] })),
-}
 
 test('a tall pane grows the lists into the rows the folded pane leaves empty, files first', () => {
-  const folded = paneRows(MANY, [], null, 100).length
-  const windows = fitWindows(folded + 12, { files: 0, prompts: 0 }, MANY, [], null, 100)
-  expect(windows.files.rows).toBe(22)
-  expect(windows.prompts.rows).toBe(6)
-  expect(paneRows(MANY, [], null, 100, [], false, false, windows)).toHaveLength(folded + 12)
-})
-
-test('a list grown whole drops its toggle, and the row it frees goes to the next list', () => {
-  const folded = paneRows(MANY, [], null, 100).length
-  const windows = fitWindows(folded + 25, { files: 0, prompts: 0 }, MANY, [], null, 100)
-  expect(windows.files.rows).toBe(30)
-  expect(windows.prompts.rows).toBe(12)
-  const rows = paneRows(MANY, [], null, 100, [], false, false, windows)
-  expect(rows.some((r) => r.key === 'files-toggle')).toBe(false)
-  expect(rows).toHaveLength(folded + 25)
-})
-
-test('a pane shorter than the folded lists keeps them folded, and the pane scrolls', () => {
-  expect(fitWindows(10, { files: 0, prompts: 0 }, MANY, [], null, 100)).toEqual(FOLDED)
-})
-
-test('a list shown whole keeps its fold back, and takes none of the spare rows', () => {
-  const windows = fitWindows(500, { files: 0, prompts: 0 }, MANY, [], null, 100, [], true)
-  expect(windows.files.rows).toBe(10)
-  const rows = paneRows(MANY, [], null, 100, [], true, false, windows)
-  expect(rows.filter((r) => r.key.startsWith('file:'))).toHaveLength(30)
-  expect(rows.find((r) => r.key === 'files-toggle')!.segments.map((s) => s.text).join('')).toContain('show fewer')
+  const size = (screen: MinosScreen) => lines(screen).length
+  const folded = size(screenOf(of({ ledger: MANY }), at()))
+  const fitted = (rows: number, over: Partial<Content> = {}) => fitWindows(rows, { files: 0, prompts: 0 }, of({ ledger: MANY, ...over }), at())
+  const some = fitted(folded + 12)
+  expect(some.files.rows).toBe(22)
+  expect(some.prompts.rows).toBe(6)
+  expect(size(screenOf(of({ ledger: MANY, windows: some }), at()))).toBe(folded + 12)
+  // A list grown whole drops its toggle, and the row it frees goes to the next list.
+  const whole = fitted(folded + 25)
+  expect([whole.files.rows, whole.prompts.rows]).toEqual([30, 12])
+  expect(presses(screenOf(of({ ledger: MANY, windows: whole }), at()))).not.toContain('files:toggle')
+  expect(size(screenOf(of({ ledger: MANY, windows: whole }), at()))).toBe(folded + 25)
+  // Too short: folded, and the pane scrolls. Shown whole: it keeps its fold back and takes no spare rows.
+  expect(fitted(10)).toEqual(FOLDED)
+  expect(fitted(500, { allFiles: true }).files.rows).toBe(10)
 })
 
 test('a window scrolled down shows its rows and says how many lie above and below', () => {
-  const rows = paneRows(MANY, [], null, 100, [], false, false, { ...FOLDED, files: { from: 5, rows: 10 } })
-  expect(rows.filter((r) => r.key.startsWith('file:')).map((r) => r.key)).toEqual(Array.from({ length: 10 }, (_, i) => `file:/repo/f${i + 5}.ts`))
-  expect(rows.find((r) => r.key === 'files-toggle')!.segments.map((s) => s.text).join('')).toContain('show all 30 · 5 above · 15 below')
+  const screen = screenOf(of({ ledger: MANY, windows: { ...FOLDED, files: { from: 5, rows: 10 } } }), at())
+  expect(presses(screen).filter((p) => p.startsWith('file:/'))).toEqual(Array.from({ length: 10 }, (_, i) => `file:/repo/f${i + 5}.ts`))
+  expect(text(screen)).toContain('show all 30 · 5 above · 15 below')
 })
 
 test('the wheel over a list moves its window, and stops at its ends so the pane scrolls instead', () => {
-  const keys = paneRows(MANY, [], null, 100).map((r) => r.key)
-  const file = keys.indexOf('file:/repo/f3.ts')
-  const prompt = keys.indexOf('prompt-prompt 2')
+  const { body } = screenOf(of({ ledger: MANY }), at())
+  const line = (press: string) => body.find((l) => Array.isArray(l) && l.some((s) => s.press === press))
   const counts = { files: 30, prompts: 20 }
-  expect(wheel(keys, file, 3, FOLDED, counts)).toEqual({ list: 'files', from: 3 })
-  expect(wheel(keys, prompt, 1, FOLDED, counts)).toEqual({ list: 'prompts', from: 1 })
-  expect(wheel(keys, file, -1, FOLDED, counts)).toBeNull()
-  expect(wheel(keys, file, 100, { ...FOLDED, files: { from: 20, rows: 10 } }, counts)).toBeNull()
-  expect(wheel(keys, file, 100, FOLDED, counts)).toEqual({ list: 'files', from: 20 })
-  expect(wheel(keys, keys.indexOf('head'), 1, FOLDED, counts)).toBeNull()
-  expect(wheel(keys, file, 1, FOLDED, { ...counts, files: 0 })).toBeNull()
+  expect(wheel(line('file:/repo/f3.ts'), 3, FOLDED, counts)).toEqual({ list: 'files', from: 3 })
+  expect(wheel(line('files:toggle'), 3, FOLDED, counts)).toEqual({ list: 'files', from: 3 })
+  expect(wheel(line('prompt:prompt 2'), 1, FOLDED, counts)).toEqual({ list: 'prompts', from: 1 })
+  expect(wheel(line('file:/repo/f3.ts'), -1, FOLDED, counts)).toBeNull()
+  expect(wheel(line('file:/repo/f3.ts'), 100, { ...FOLDED, files: { from: 20, rows: 10 } }, counts)).toBeNull()
+  expect(wheel(line('file:/repo/f3.ts'), 100, FOLDED, counts)).toEqual({ list: 'files', from: 20 })
+  expect(wheel(body[0], 1, FOLDED, counts)).toBeNull()
+  expect(wheel(undefined, 1, FOLDED, counts)).toBeNull()
+  expect(wheel(line('file:/repo/f3.ts'), 1, FOLDED, { ...counts, files: 0 })).toBeNull()
 })
 
-test('the header names the project and where its checkout stands, as the Knossos pane does', () => {
-  const text = (where: Parameters<typeof paneRows>[8], room = 100) => paneRows(LEDGER, [], null, room, [], false, false, FOLDED, where).find((r) => r.key === 'head')!.segments.map((s) => s.text).join('').trimEnd()
-  expect(text({ project: 'minos', git: { branch: 'main', rev: '857857fdaa51' } })).toBe('  minos  main · 857857f')
-  expect(text({ project: 'minos', git: { branch: null, rev: '857857fdaa51' } })).toBe('  minos  @ 857857f')
-  expect(text({ project: 'minos', git: null })).toBe('  minos')
-  expect(text(null)).toBe('  Minos')
-  expect(text(null, 60)).toBe(' Minos')
+test('focus lights one row, every button has its own address, and is its text alone', () => {
+  const full = of({ ledger: MANY, history: HISTORY, earlier: EARLIER })
+  const all = lines(screenOf(full, at())).flatMap((l) => (Array.isArray(l) ? l.filter((s) => s.press !== undefined) : []))
+  expect(new Set(all.map((s) => s.key)).size).toBe(all.length)
+  expect(all.filter((s) => s.text !== s.text.trimEnd())).toEqual([])
+  const lit = (focused: string | null) => lines(screenOf(full, at({ focused }))).filter((l) => Array.isArray(l) && l[0]?.fill === 'selected').length
+  expect([lit(null), lit('file:/repo/f3.ts'), lit('prompt:prompt 2'), lit('session:aaaa1111-x'), lit('history:close')]).toEqual([0, 1, 1, 1, 1])
 })
 
-test('the header has a blank row above it (none on a narrow pane), and a rule below it', () => {
-  expect(paneRows(LEDGER, [], null, 100).slice(0, 5).map((r) => r.key)).toEqual(['head-top', 'head', 'head-end', 'head-rule', 'head-gap'])
-  expect(paneRows(LEDGER, [], null, 60)[0]!.key).toBe('head')
+test('the keys are the last row, say what enter does there, and are named only when they work', () => {
+  expect(textOf(screenOf(of(), at()).foot.at(-1)!)).toBe('tab move   enter open')
+  expect(textOf(screenOf(of({ history: HISTORY }), at({ focused: 'history:close' })).foot.at(-1)!)).toBe('tab move   enter close')
+  expect(screenOf(of(), at({ isTerminal: false })).foot).toEqual([])
+  expect(screenOf(of({ ledger: { ...LEDGER, files: [], prompts: [], undone: [], empty: 'No changes yet.' } }), at()).foot).toEqual([])
 })

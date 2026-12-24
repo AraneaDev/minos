@@ -23,7 +23,10 @@
 
 Minos connects a Claude Code prompt to the edits that followed it. When a useful change disappears, you can see which operation replaced it, even when the final Git diff is empty.
 
-![A selected file and its edits in the Minos session pane](docs/images/session.svg)
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/images/session-light.svg">
+  <img src="docs/images/session.svg" alt="A selected file and its edits in the Minos session pane">
+</picture>
 
 ## Install
 
