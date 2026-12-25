@@ -74,6 +74,10 @@ test('a quoted prompt and an unattributed marker are dim, since neither is a fin
   expect(rolesOf('  21:09       edit      subagent  (unattributed)')).toContain('dim:(unattributed)')
 })
 
+test('a class named inside a quoted prompt stays part of the quote', () => {
+  expect(rolesOf('    2  22:50   1 file   "Use a subagent to add d"')).toContain('dim:"Use a subagent to add d"')
+})
+
 test('an ordinary line is one plain run', () => {
   expect(rolesOf('nothing special here')).toEqual(['body:nothing special here'])
 })
