@@ -19,7 +19,7 @@
     "lint:docs": "markdownlint-cli2",
     "knip": "knip",
     "fp": "bun run scripts/fp-harness.ts",
-    "check:kit": "node scripts/check-ui-kit.mjs hooks/kit",
+    "check:kit": "node scripts/check-ui-kit.mjs hooks/kit && node scripts/check-doc-kit.mjs",
     "check": "bun run check:kit && bun run lint && bun run lint:docs && bun run typecheck && bun run knip && bun run test:coverage",
     "prepare": "test -e .git && git config core.hooksPath .githooks || true",
     "test:mod": "scripts/test-mod.sh"
