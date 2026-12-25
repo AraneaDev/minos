@@ -17,13 +17,14 @@ function version() {
 }
 
 /** The pages Git knows or would add. Notes that Git ignores are not part of the site. */
-function pagesIn(docs) {
+function pagesIn(docs, exclude) {
+  const isOut = file => exclude.some(path => file === path || file.startsWith(path + '/'))
   const all = readdirSync(docs, { recursive: true }).map(file => file.replaceAll('\\', '/')).filter(file => file.endsWith('.md'))
   try {
     const known = new Set(execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], { cwd: docs, encoding: 'utf8' }).split('\0'))
-    return { pages: all.filter(file => known.has(file)), ignored: all.filter(file => !known.has(file)) }
+    return { pages: all.filter(file => known.has(file) && !isOut(file)), ignored: all.filter(file => !known.has(file) || isOut(file)) }
   } catch {
-    return { pages: all, ignored: [] }
+    return { pages: all.filter(file => !isOut(file)), ignored: all.filter(isOut) }
   }
 }
 
@@ -57,14 +58,15 @@ const repositoryLinks = docs => md => {
 /**
  * The settings of an AraneaDev documentation site. What is the same everywhere
  * is here; a site gives only what differs.
+ * @param options.exclude Files and folders below the pages that are not part of the site.
  * @param options.nav Entries before "All pages".
  * @param options.markdown A function that gets the Markdown parser, for a site with its own rules.
  * @param options.vite Extra Vite settings.
  * @param options.config Any other VitePress setting, put over the ones made here.
  */
-export function defineDocs({ nav = [], markdown, vite = {}, config = {} } = {}) {
+export function defineDocs({ exclude = [], nav = [], markdown, vite = {}, config = {} } = {}) {
   const docs = resolve(root, site.folder)
-  const { pages, ignored } = pagesIn(docs)
+  const { pages, ignored } = pagesIn(docs, exclude)
   const index = indexOf(docs, pages)
   const sidebar = index.map(({ title, items }) => ({ text: title, items: items.map(({ text, page }) => ({ text, link: '/' + page })) }))
   const about = new Map(index.flatMap(({ items }) => items.map(({ page, description }) => [page + '.md', description])))

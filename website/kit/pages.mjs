@@ -63,7 +63,7 @@ export function llms({ name, promise, docs }, sections) {
 /** The sections of the index on GitHub, which doubles as the sidebar: `- [Title](page.md): what it is about`. */
 export function readIndex(source) {
   const sections = []
-  for (const line of source.split(/\r?\n/)) {
+  for (const line of source.replace(/\r?\n[ \t]+(?=[^\s*+-])/g, ' ').split(/\r?\n/)) {
     const section = /^## (.+)/.exec(line)
     if (section) sections.push({ title: section[1], items: [] })
     const item = /^- \[([^\]]+)\]\((?:\.\/)?([^#)]+)\.md\)(?::\s+(.+))?/.exec(line)

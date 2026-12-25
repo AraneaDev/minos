@@ -7,11 +7,6 @@
   "folder": "docs",
   "others": [
     {
-      "name": "Alpheus",
-      "promise": "Catch debug leftovers before you commit.",
-      "page": "https://aranea.dev/tools/alpheus"
-    },
-    {
       "name": "Argos",
       "promise": "Manage database access for your agents.",
       "page": "https://aranea.dev/tools/argos"
