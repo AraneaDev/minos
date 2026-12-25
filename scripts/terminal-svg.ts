@@ -3,8 +3,8 @@
  *
  * The report is space-aligned text whose columns carry meaning, so the card
  * has to be monospaced and cannot reflow. Each line becomes one `<text>` with
- * `xml:space="preserve"`, and coloured runs inside it become `<tspan>`s, which
- * share the line's advance flow and so cannot push a column out of true.
+ * `xml:space="preserve"`, and coloured runs inside it become `<tspan>`s whose
+ * characters each stand on their own cell, so no font can push a column out of true.
  *
  * The colours are not decoration: they are the four things Minos reports.
  * `decided`, `auto`, `subagent` and the undone kinds each keep one colour
@@ -13,7 +13,9 @@
  *
  * Usage: bun run scripts/terminal-svg.ts "<command>" <out.svg> < output.txt
  */
+import { cells } from '../hooks/kit/cells'
 import { runsFor, type Role } from '../src/colour'
+import { placed } from '../hooks/kit/svg'
 
 const GROUND = '#08090b'
 const RULE = '#333b43'
@@ -64,8 +66,13 @@ const texts = lines.map((line, i) => {
   const parts = i === 0
     ? [{ text: '$ ', fill: DIM }, { text: line.slice(2), fill: BONE }]
     : runsFor(line).map((r) => ({ text: r.text, fill: FILL[r.role] }))
-  const spans = parts.map((r) => `<tspan fill="${r.fill}">${escapeXml(r.text)}</tspan>`).join('')
-  return `  <text x="${PAD}" y="${y}" xml:space="preserve">${spans}</text>`
+  let at = 0
+  const spans = parts.filter((r) => r.text !== '').map((r) => {
+    const span = `<tspan x="${placed(r.text, PAD + at * CHAR_WIDTH, CHAR_WIDTH)}" fill="${r.fill}">${escapeXml(r.text)}</tspan>`
+    at += cells(r.text)
+    return span
+  }).join('')
+  return `  <text y="${y}" xml:space="preserve">${spans}</text>`
 })
 
 // The rule sits under the command line, separating what was typed from what

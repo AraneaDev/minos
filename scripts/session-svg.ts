@@ -20,6 +20,7 @@ import { paint as painted } from '../hooks/kit/paint'
 import { indent, stand } from '../hooks/kit/parts'
 import { FOLDED, fitWindows, rowsOf, screenOf } from '../hooks/layout'
 import type { Block, Content, Line as PaneLine } from '../hooks/layout'
+import { joined, placed, rectSvg, type Rect } from '../hooks/kit/svg'
 import type { MinosEdit, MinosHead, MinosHistory, MinosLedger, MinosSession } from '../types'
 
 /** Claude Code's dark or light theme: an SVG cannot follow a terminal's theme, so each has its own image. */
@@ -49,7 +50,8 @@ const FONT = 'ui-monospace, SFMono-Regular, &#34;SF Mono&#34;, Menlo, Consolas, 
 /** Columns: the chat, the rule between, the pane. */
 const CHAT = 84
 const GAP = 3
-const PANE = 80
+/** The pane's four counts divide this into cards of one width. */
+const PANE = 82
 /** The cells a diff in the pane keeps free: the pane's margin and the inset of its blocks. */
 const CODE_LEFT = 5
 const CODE_RIGHT = 5
@@ -239,16 +241,20 @@ const y = (row: number): number => PAD + LINE_HEIGHT * (row + 1) - 5
 const x = (col: number): number => PAD + col * CHAR_WIDTH
 
 const drawn: string[] = []
+const grounds: Rect[] = []
+const edges: Rect[] = []
 const text = (line: Line, row: number, col: number, span: number) => {
-  if (line.bg !== undefined) drawn.push(`  <rect x="${x(col)}" y="${y(row) - LINE_HEIGHT + 6}" width="${span * CHAR_WIDTH}" height="${LINE_HEIGHT}" fill="${line.bg}"/>`)
+  const ground = (from: number, width: number, fill: string): Rect => ({ x: x(from), y: y(row) - LINE_HEIGHT + 6, width: width * CHAR_WIDTH, height: LINE_HEIGHT, fill })
+  if (line.bg !== undefined) grounds.push(ground(col, span, line.bg))
   let from = col
-  for (const s of line.runs) {
-    if (s.fill !== undefined) drawn.push(`  <rect x="${x(from)}" y="${y(row) - LINE_HEIGHT + 6}" width="${cells(s.text) * CHAR_WIDTH}" height="${LINE_HEIGHT}" fill="${s.fill}"/>`)
-    if (s.text === EDGE) drawn.push(`  <rect x="${x(from)}" y="${y(row) - LINE_HEIGHT + 6}" width="${CHAR_WIDTH / 4}" height="${LINE_HEIGHT}" fill="${s.color ?? BODY}"/>`)
+  const spans = line.runs.filter((s) => s.text !== '').map((s) => {
+    if (s.fill !== undefined) grounds.push(ground(from, cells(s.text), s.fill))
+    if (s.text === EDGE) edges.push(ground(from, 1 / 4, s.color ?? BODY))
+    const span = `<tspan x="${placed(s.text, x(from), CHAR_WIDTH)}" ${paint(s)}>${escapeXml(s.text === EDGE ? ' ' : s.text)}</tspan>`
     from += cells(s.text)
-  }
-  const spans = line.runs.map((s) => `<tspan ${paint(s)}>${escapeXml(s.text === EDGE ? ' ' : s.text)}</tspan>`).join('')
-  if (spans !== '') drawn.push(`  <text x="${x(col)}" y="${y(row)}" xml:space="preserve">${spans}</text>`)
+    return span
+  }).join('')
+  if (spans !== '') drawn.push(`  <text y="${y(row)}" xml:space="preserve">${spans}</text>`)
 }
 tail.forEach((line, i) => text(line, i, 0, CHAT))
 pane.forEach((line, i) => text(line, i, CHAT + GAP + (line.left ?? 0), line.span ?? PANE))
@@ -266,6 +272,7 @@ text({ runs: [{ text: '⏵⏵ accept edits on', color: 'suggestion' }, { text: '
 
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" font-family="${FONT}" font-size="${FONT_SIZE}">
   <rect width="${width}" height="${height}" rx="8" fill="${GROUND}"/>
+${[...joined(grounds), ...joined(edges)].map((r) => `  ${rectSvg(r)}`).join('\n')}
 ${drawn.join('\n')}
 </svg>
 `
