@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.1](https://github.com/AraneaDev/minos/compare/v1.1.0...v1.1.1) (2026-12-25)
+
+
+### Fixes
+
+* keep opened changes on the pane's own ground and redraw the images ([#52](https://github.com/AraneaDev/minos/issues/52)) ([dfe09d5](https://github.com/AraneaDev/minos/commit/dfe09d50e1641843e3996bddc99e78d828fb7dbb))
+
 ## [1.1.0](https://github.com/AraneaDev/minos/compare/v1.0.0...v1.1.0) (2026-12-24)
 
 
