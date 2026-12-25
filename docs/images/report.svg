@@ -1,36 +1,36 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1161" height="730" viewBox="0 0 1161 730" font-family="ui-monospace, SFMono-Regular, &#34;SF Mono&#34;, Menlo, Consolas, &#34;DejaVu Sans Mono&#34;, monospace" font-size="14">
-  <rect width="1161" height="730" rx="8" fill="#10151d"/>
-  <line x1="26" y1="52" x2="1135" y2="52" stroke="#26303d" stroke-width="1"/>
-  <text x="26" y="42" xml:space="preserve"><tspan fill="#63707f">$ </tspan><tspan fill="#ece5d5">minos report --project /tmp/minos-demo</tspan></text>
+  <rect width="1161" height="730" rx="8" fill="#08090b"/>
+  <line x1="26" y1="52" x2="1135" y2="52" stroke="#333b43" stroke-width="1"/>
+  <text x="26" y="42" xml:space="preserve"><tspan fill="#8b96a6">$ </tspan><tspan fill="#edf3f6">minos report --project /tmp/minos-demo</tspan></text>
   <text x="26" y="63" xml:space="preserve"></text>
-  <text x="26" y="84" xml:space="preserve"><tspan fill="#ece5d5">MINOS  d150c97  minos-demo  master</tspan></text>
-  <text x="26" y="105" xml:space="preserve"><tspan fill="#b8c0cb">       5 prompts  2026-10-23</tspan></text>
+  <text x="26" y="84" xml:space="preserve"><tspan fill="#edf3f6">MINOS  d150c97  minos-demo  master</tspan></text>
+  <text x="26" y="105" xml:space="preserve"><tspan fill="#c3ccd6">       5 prompts  2026-10-23</tspan></text>
   <text x="26" y="126" xml:space="preserve"></text>
-  <text x="26" y="147" xml:space="preserve"><tspan fill="#ece5d5">CHANGED  </tspan><tspan fill="#b8c0cb">2 files</tspan><tspan fill="#ece5d5">, </tspan><tspan fill="#b8c0cb">8 changes</tspan><tspan fill="#ece5d5">, </tspan><tspan fill="#b8c0cb">+25</tspan><tspan fill="#ece5d5"> / </tspan><tspan fill="#b8c0cb">-18</tspan></text>
-  <text x="26" y="168" xml:space="preserve"><tspan fill="#63707f">  (counts are changes: one Edit, Write or NotebookEdit tool call each, deduplicated by tool_use id; each change has one label below)</tspan></text>
-  <text x="26" y="189" xml:space="preserve"><tspan fill="#63707f">  (+/- are not diff lines: an Edit counts its whole old and new strings, a Write counts its whole content with 0 removed)</tspan></text>
+  <text x="26" y="147" xml:space="preserve"><tspan fill="#edf3f6">CHANGED  </tspan><tspan fill="#c3ccd6">2 files</tspan><tspan fill="#edf3f6">, </tspan><tspan fill="#c3ccd6">8 changes</tspan><tspan fill="#edf3f6">, </tspan><tspan fill="#c3ccd6">+25</tspan><tspan fill="#edf3f6"> / </tspan><tspan fill="#c3ccd6">-18</tspan></text>
+  <text x="26" y="168" xml:space="preserve"><tspan fill="#8b96a6">  (counts are changes: one Edit, Write or NotebookEdit tool call each, deduplicated by tool_use id; each change has one label below)</tspan></text>
+  <text x="26" y="189" xml:space="preserve"><tspan fill="#8b96a6">  (+/- are not diff lines: an Edit counts its whole old and new strings, a Write counts its whole content with 0 removed)</tspan></text>
   <text x="26" y="210" xml:space="preserve"></text>
-  <text x="26" y="231" xml:space="preserve"><tspan fill="#b8c0cb">  </tspan><tspan fill="#7fb3a3">decided</tspan><tspan fill="#b8c0cb">       0 changes  +   0  -   0   </tspan><tspan fill="#7fb3a3">you were asked before it was applied</tspan></text>
-  <text x="26" y="252" xml:space="preserve"><tspan fill="#b8c0cb">  </tspan><tspan fill="#d8a13f">auto</tspan><tspan fill="#b8c0cb">          6 changes  +  15  -  12   </tspan><tspan fill="#d8a13f">acceptEdits or auto, no prompt</tspan></text>
-  <text x="26" y="273" xml:space="preserve"><tspan fill="#b8c0cb">  </tspan><tspan fill="#9a8fd0">subagent</tspan><tspan fill="#b8c0cb">      2 changes  +  10  -   6   </tspan><tspan fill="#9a8fd0">applied inside a subagent, never rendered</tspan></text>
+  <text x="26" y="231" xml:space="preserve"><tspan fill="#c3ccd6">  </tspan><tspan fill="#3bff9e">decided</tspan><tspan fill="#c3ccd6">       0 changes  +   0  -   0   </tspan><tspan fill="#3bff9e">you were asked before it was applied</tspan></text>
+  <text x="26" y="252" xml:space="preserve"><tspan fill="#c3ccd6">  </tspan><tspan fill="#e5c07b">auto</tspan><tspan fill="#c3ccd6">          6 changes  +  15  -  12   </tspan><tspan fill="#e5c07b">acceptEdits or auto, no prompt</tspan></text>
+  <text x="26" y="273" xml:space="preserve"><tspan fill="#c3ccd6">  </tspan><tspan fill="#b8a8ff">subagent</tspan><tspan fill="#c3ccd6">      2 changes  +  10  -   6   </tspan><tspan fill="#b8a8ff">applied inside a subagent, never rendered</tspan></text>
   <text x="26" y="294" xml:space="preserve"></text>
-  <text x="26" y="315" xml:space="preserve"><tspan fill="#ece5d5">APPLIED WITHOUT ASKING  </tspan><tspan fill="#b8c0cb">2 files</tspan><tspan fill="#ece5d5">. The largest:</tspan></text>
+  <text x="26" y="315" xml:space="preserve"><tspan fill="#edf3f6">APPLIED WITHOUT ASKING  </tspan><tspan fill="#c3ccd6">2 files</tspan><tspan fill="#edf3f6">. The largest:</tspan></text>
   <text x="26" y="336" xml:space="preserve"></text>
-  <text x="26" y="357" xml:space="preserve"><tspan fill="#b8c0cb">  /tmp/minos-demo/…/checkout.ts  +  15  -  12   prompt 1</tspan></text>
-  <text x="26" y="378" xml:space="preserve"><tspan fill="#b8c0cb">  /tmp/minos-demo/src/cart.ts    +  10  -   6   prompt 2</tspan></text>
+  <text x="26" y="357" xml:space="preserve"><tspan fill="#c3ccd6">  /tmp/minos-demo/…/checkout.ts  +  15  -  12   prompt 1</tspan></text>
+  <text x="26" y="378" xml:space="preserve"><tspan fill="#c3ccd6">  /tmp/minos-demo/src/cart.ts    +  10  -   6   prompt 2</tspan></text>
   <text x="26" y="399" xml:space="preserve"></text>
-  <text x="26" y="420" xml:space="preserve"><tspan fill="#ece5d5">UNDONE  </tspan><tspan fill="#b8c0cb">3 changes</tspan><tspan fill="#ece5d5"> did not survive the session</tspan></text>
+  <text x="26" y="420" xml:space="preserve"><tspan fill="#edf3f6">UNDONE  </tspan><tspan fill="#c3ccd6">3 changes</tspan><tspan fill="#edf3f6"> did not survive the session</tspan></text>
   <text x="26" y="441" xml:space="preserve"></text>
-  <text x="26" y="462" xml:space="preserve"><tspan fill="#b8c0cb">  /tmp/minos-demo/src/checkout.ts          </tspan><tspan fill="#cf6a63">overwritten</tspan><tspan fill="#b8c0cb">  </tspan><tspan fill="#63707f">22:50</tspan><tspan fill="#b8c0cb">      prompt 1       to </tspan><tspan fill="#63707f">22:51</tspan><tspan fill="#b8c0cb">      prompt 4      </tspan></text>
-  <text x="26" y="483" xml:space="preserve"><tspan fill="#b8c0cb">  /tmp/minos-demo/src/checkout.ts          </tspan><tspan fill="#cf6a63">reverted</tspan><tspan fill="#b8c0cb">     </tspan><tspan fill="#63707f">22:51</tspan><tspan fill="#b8c0cb">      prompt 3       to </tspan><tspan fill="#63707f">22:52</tspan><tspan fill="#b8c0cb">      prompt 5      </tspan></text>
-  <text x="26" y="504" xml:space="preserve"><tspan fill="#b8c0cb">  /tmp/minos-demo/src/checkout.ts          </tspan><tspan fill="#cf6a63">overwritten</tspan><tspan fill="#b8c0cb">  </tspan><tspan fill="#63707f">22:51</tspan><tspan fill="#b8c0cb">      prompt 3       to </tspan><tspan fill="#63707f">22:52</tspan><tspan fill="#b8c0cb">      prompt 5      </tspan></text>
+  <text x="26" y="462" xml:space="preserve"><tspan fill="#c3ccd6">  /tmp/minos-demo/src/checkout.ts          </tspan><tspan fill="#ff6b80">overwritten</tspan><tspan fill="#c3ccd6">  </tspan><tspan fill="#8b96a6">22:50</tspan><tspan fill="#c3ccd6">      prompt 1       to </tspan><tspan fill="#8b96a6">22:51</tspan><tspan fill="#c3ccd6">      prompt 4</tspan></text>
+  <text x="26" y="483" xml:space="preserve"><tspan fill="#c3ccd6">  /tmp/minos-demo/src/checkout.ts          </tspan><tspan fill="#ff6b80">reverted</tspan><tspan fill="#c3ccd6">     </tspan><tspan fill="#8b96a6">22:51</tspan><tspan fill="#c3ccd6">      prompt 3       to </tspan><tspan fill="#8b96a6">22:52</tspan><tspan fill="#c3ccd6">      prompt 5</tspan></text>
+  <text x="26" y="504" xml:space="preserve"><tspan fill="#c3ccd6">  /tmp/minos-demo/src/checkout.ts          </tspan><tspan fill="#ff6b80">overwritten</tspan><tspan fill="#c3ccd6">  </tspan><tspan fill="#8b96a6">22:51</tspan><tspan fill="#c3ccd6">      prompt 3       to </tspan><tspan fill="#8b96a6">22:52</tspan><tspan fill="#c3ccd6">      prompt 5</tspan></text>
   <text x="26" y="525" xml:space="preserve"></text>
-  <text x="26" y="546" xml:space="preserve"><tspan fill="#ece5d5">BY PROMPT</tspan></text>
+  <text x="26" y="546" xml:space="preserve"><tspan fill="#edf3f6">BY PROMPT</tspan></text>
   <text x="26" y="567" xml:space="preserve"></text>
-  <text x="26" y="588" xml:space="preserve"><tspan fill="#63707f">  #    when        files      +/-           asked for                                   undone</tspan></text>
-  <text x="26" y="609" xml:space="preserve"><tspan fill="#b8c0cb">    1  </tspan><tspan fill="#63707f">22:50</tspan><tspan fill="#b8c0cb">         1 file   +   7  -   2  </tspan><tspan fill="#63707f">"Validate the email in src/checkout.ts be"</tspan><tspan fill="#b8c0cb">       1</tspan></text>
-  <text x="26" y="630" xml:space="preserve"><tspan fill="#b8c0cb">    2  </tspan><tspan fill="#63707f">22:50</tspan><tspan fill="#b8c0cb">         1 file   +  10  -   6  "Use a </tspan><tspan fill="#9a8fd0">subagent</tspan><tspan fill="#b8c0cb"> (the Agent tool) to add d"       0</tspan></text>
-  <text x="26" y="651" xml:space="preserve"><tspan fill="#b8c0cb">    3  </tspan><tspan fill="#63707f">22:51</tspan><tspan fill="#b8c0cb">         1 file   +   5  -   4  </tspan><tspan fill="#63707f">"Send the receipt from src/checkout.ts af"</tspan><tspan fill="#b8c0cb">       2</tspan></text>
-  <text x="26" y="672" xml:space="preserve"><tspan fill="#b8c0cb">    4  </tspan><tspan fill="#63707f">22:51</tspan><tspan fill="#b8c0cb">         1 file   +   2  -   4  </tspan><tspan fill="#63707f">"On second thought, the email check is to"</tspan><tspan fill="#b8c0cb">       0</tspan></text>
-  <text x="26" y="693" xml:space="preserve"><tspan fill="#b8c0cb">    5  </tspan><tspan fill="#63707f">22:52</tspan><tspan fill="#b8c0cb">         1 file   +   1  -   2  </tspan><tspan fill="#63707f">"Undo the receipt change in src/checkout."</tspan><tspan fill="#b8c0cb">       0</tspan></text>
+  <text x="26" y="588" xml:space="preserve"><tspan fill="#8b96a6">  #    when        files      +/-           asked for                                   undone</tspan></text>
+  <text x="26" y="609" xml:space="preserve"><tspan fill="#c3ccd6">    1  </tspan><tspan fill="#8b96a6">22:50</tspan><tspan fill="#c3ccd6">         1 file   +   7  -   2  </tspan><tspan fill="#8b96a6">"Validate the email in src/checkout.ts be"</tspan><tspan fill="#c3ccd6">       1</tspan></text>
+  <text x="26" y="630" xml:space="preserve"><tspan fill="#c3ccd6">    2  </tspan><tspan fill="#8b96a6">22:50</tspan><tspan fill="#c3ccd6">         1 file   +  10  -   6  </tspan><tspan fill="#8b96a6">"Use a subagent (the Agent tool) to add d"</tspan><tspan fill="#c3ccd6">       0</tspan></text>
+  <text x="26" y="651" xml:space="preserve"><tspan fill="#c3ccd6">    3  </tspan><tspan fill="#8b96a6">22:51</tspan><tspan fill="#c3ccd6">         1 file   +   5  -   4  </tspan><tspan fill="#8b96a6">"Send the receipt from src/checkout.ts af"</tspan><tspan fill="#c3ccd6">       2</tspan></text>
+  <text x="26" y="672" xml:space="preserve"><tspan fill="#c3ccd6">    4  </tspan><tspan fill="#8b96a6">22:51</tspan><tspan fill="#c3ccd6">         1 file   +   2  -   4  </tspan><tspan fill="#8b96a6">"On second thought, the email check is to"</tspan><tspan fill="#c3ccd6">       0</tspan></text>
+  <text x="26" y="693" xml:space="preserve"><tspan fill="#c3ccd6">    5  </tspan><tspan fill="#8b96a6">22:52</tspan><tspan fill="#c3ccd6">         1 file   +   1  -   2  </tspan><tspan fill="#8b96a6">"Undo the receipt change in src/checkout."</tspan><tspan fill="#c3ccd6">       0</tspan></text>
 </svg>

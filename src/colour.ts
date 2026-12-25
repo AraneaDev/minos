@@ -108,13 +108,14 @@ export function runsFor(line: string): Run[] {
   if (/^ {2}subagent\s/.test(line)) return split(line, 'body', [[/subagent|applied inside a subagent, never rendered/, 'subagent']])
 
   return split(line, 'body', [
+    // First, so that a word inside a quoted prompt never reads as a finding.
+    [/"[^"]*"/, 'dim'],
     [/\b(overwritten|reverted|discarded)\b/, 'undone'],
     [/\bdecided\b/, 'decided'],
     [/\bsubagent\b/, 'subagent'],
     [/\bauto\b/, 'auto'],
     [/\bundone \d+/, 'undone'],
     [/\d{2}:\d{2}(\+\d+d|-\d+d)?/, 'dim'],
-    [/"[^"]*"/, 'dim'],
     [/\(unattributed\)/, 'dim'],
     [/^ {2}#\s+when.*$/, 'dim'],
   ])
