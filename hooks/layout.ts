@@ -186,8 +186,10 @@ function opened(history: MinosHistory, ledger: MinosLedger, view: View): Line[] 
   const note = isText ? undefined : clean(edits.length > 0 ? `${shown} · ${many(edits.length, 'change')}` : shown)
   const close: PanelRow<string> = { selected: view.focused === CLOSE_PRESS, cells: [button(`${SIGNS.wrong} close`, CLOSE_PRESS, 'accent')] }
   const said = history.text === '' ? [] : history.text.split('\n').map((l): PanelRow<string> => ({ cells: [{ text: clean(l) }] }))
+  // Claude Code draws a diff on the pane's own ground, so a panel above it would end right after its first row.
+  const block = edits.length > 0 ? table : panel
   return [
-    ...panel({ title: clean(title), ...(note === undefined ? {} : { note }), rows: [close, ...said] }, view.width, view),
+    ...block({ title: clean(title), ...(note === undefined ? {} : { note }), rows: [close, ...said] }, view.width, view),
     ...edits.flatMap((e) => editLines(e, view)),
   ]
 }

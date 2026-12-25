@@ -15,15 +15,15 @@
  */
 import { runsFor, type Role } from '../src/colour'
 
-const GROUND = '#10151d'
-const RULE = '#26303d'
-const BODY = '#b8c0cb'
-const DIM = '#63707f'
-const BONE = '#ece5d5'
-const DECIDED = '#7fb3a3'
-const AUTO = '#d8a13f'
-const SUBAGENT = '#9a8fd0'
-const UNDONE = '#cf6a63'
+const GROUND = '#08090b'
+const RULE = '#333b43'
+const BODY = '#c3ccd6'
+const DIM = '#8b96a6'
+const BONE = '#edf3f6'
+const DECIDED = '#3bff9e'
+const AUTO = '#e5c07b'
+const SUBAGENT = '#b8a8ff'
+const UNDONE = '#ff6b80'
 
 const FONT_SIZE = 14
 const LINE_HEIGHT = 21
@@ -53,7 +53,7 @@ const command = process.argv[2] ?? 'minos report'
 const out = process.argv[3]
 if (out === undefined) throw new Error('usage: terminal-svg.ts "<command>" <out.svg> < output.txt')
 
-const body = (await Bun.stdin.text()).replace(/\n+$/, '').split('\n')
+const body = (await Bun.stdin.text()).replace(/\n+$/, '').split('\n').map((l) => l.trimEnd())
 const lines = [`$ ${command}`, '', ...body]
 const columns = Math.max(...lines.map((l) => l.length))
 const width = Math.ceil(columns * CHAR_WIDTH + PAD * 2)

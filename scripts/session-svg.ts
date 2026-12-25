@@ -19,7 +19,7 @@ import { cells, fit } from '../hooks/kit/cells'
 import { paint as painted } from '../hooks/kit/paint'
 import { indent, stand } from '../hooks/kit/parts'
 import { FOLDED, fitWindows, rowsOf, screenOf } from '../hooks/layout'
-import type { Content, Line as PaneLine } from '../hooks/layout'
+import type { Block, Content, Line as PaneLine } from '../hooks/layout'
 import type { MinosEdit, MinosHead, MinosHistory, MinosLedger, MinosSession } from '../types'
 
 /** Claude Code's dark or light theme: an SVG cannot follow a terminal's theme, so each has its own image. */
@@ -28,12 +28,12 @@ const SET = process.argv[7] === 'light' ? 'light' : 'dark'
 /** What Claude Code draws the conversation in, and what a terminal in that theme has behind it. */
 const { ground: GROUND, body: BODY, dim: DIM, bone: BONE, frame: FRAME, addedBg: ADDED_BG, removedBg: REMOVED_BG, ...ROLES } = {
   dark: {
-    ground: '#10151d', body: '#b8c0cb', dim: '#7d8896', bone: '#ece5d5', frame: '#3a4553', addedBg: '#1d3326', removedBg: '#3a1f22',
-    success: '#7fb3a3', suggestion: '#9a8fd0', error: '#cf6a63',
+    ground: '#08090b', body: '#c3ccd6', dim: '#8b96a6', bone: '#edf3f6', frame: '#333b43', addedBg: '#12301f', removedBg: '#3a1a20',
+    success: '#3bff9e', suggestion: '#b8a8ff', error: '#ff6b80',
   },
   light: {
-    ground: '#ffffff', body: '#3b4450', dim: '#667080', bone: '#14181d', frame: '#c5ccd4', addedBg: '#dff3e4', removedBg: '#fbe3e4',
-    success: '#1f7a4d', suggestion: '#5a48c2', error: '#b3303f',
+    ground: '#fbfcfd', body: '#333c46', dim: '#5a6572', bone: '#08090b', frame: '#c5cfd5', addedBg: '#dff5e8', removedBg: '#fbe3e6',
+    success: '#00744a', suggestion: '#5b3fe0', error: '#ab2b3f',
   },
 }[SET]
 const THEME: Record<string, string> = ROLES
@@ -50,6 +50,9 @@ const FONT = 'ui-monospace, SFMono-Regular, &#34;SF Mono&#34;, Menlo, Consolas, 
 const CHAT = 84
 const GAP = 3
 const PANE = 80
+/** The cells a diff in the pane keeps free: the pane's margin and the inset of its blocks. */
+const CODE_LEFT = 5
+const CODE_RIGHT = 5
 /** Rows the chat and pane share above the prompt box. */
 const BODY_ROWS = 46
 
@@ -57,7 +60,7 @@ const BODY_ROWS = 46
 type Segment = { text: string; color?: string; bold?: boolean; dim?: boolean; italic?: boolean; fill?: string }
 
 /** A drawn line: runs of text, and an optional background across the whole line. */
-type Line = { runs: Segment[]; bg?: string }
+type Line = { runs: Segment[]; bg?: string; left?: number; span?: number }
 
 const [transcript, session, project, out, open] = process.argv.slice(2)
 if (transcript === undefined || session === undefined || project === undefined || out === undefined) {
@@ -169,16 +172,33 @@ const history: MinosHistory | null =
     : { file: open, text: '', edits: (JSON.parse(await cli(['file', open, '--json', '--session', session, '--project', project])) as { edits: MinosEdit[] }).edits }
 
 /** A diff block as Claude Code colours one: removed and added lines on their grounds, hunk headers dim. */
-const codeLines = (source: string): Line[] =>
-  source.split('\n').map((l) =>
-    l.startsWith('@@')
-      ? { runs: [{ text: `  ${fit(l, PANE - 2)}`, dim: true }] }
-      : l.startsWith('-')
-        ? { runs: [{ text: '  - ', color: 'error' }, { text: fit(l.slice(1), PANE - 4) }], bg: REMOVED_BG }
-        : l.startsWith('+')
-          ? { runs: [{ text: '  + ', color: 'success' }, { text: fit(l.slice(1), PANE - 4) }], bg: ADDED_BG }
-          : { runs: [{ text: `    ${fit(l, PANE - 4)}` }] },
-  )
+function codeLines({ source, isNumbered }: Block): Line[] {
+  const rows = source.split('\n')
+  const starts = rows.flatMap((l) => (/^@@ -(\d+)(?:,\d+)? \+(\d+)/.exec(l) ?? []).slice(1).map(Number))
+  const digits = String(Math.max(0, ...starts) + rows.length).length
+  const span = PANE - CODE_LEFT - CODE_RIGHT
+  let [before, after] = [0, 0]
+  return rows.flatMap((l): Line[] => {
+    const hunk = /^@@ -(\d+)(?:,\d+)? \+(\d+)/.exec(l)
+    if (hunk !== null && isNumbered) {
+      ;[before, after] = [Number(hunk[1]), Number(hunk[2])]
+      return []
+    }
+    const sign = l.startsWith('-') ? '-' : l.startsWith('+') ? '+' : ' '
+    const number = isNumbered ? `${String(sign === '-' ? before : after).padStart(digits)} ` : ''
+    if (sign !== '+') before++
+    if (sign !== '-') after++
+    const lead = ` ${number}${sign} `
+    const color = sign === '-' ? 'error' : sign === '+' ? 'success' : undefined
+    const text = sign === ' ' && !l.startsWith(' ') ? l : l.slice(1)
+    return [{
+      runs: [{ text: lead, ...(color === undefined ? { dim: true } : { color }) }, { text: fit(text, span - cells(lead)) }],
+      left: CODE_LEFT,
+      span,
+      ...(color === undefined ? {} : { bg: sign === '-' ? REMOVED_BG : ADDED_BG }),
+    }]
+  })
+}
 
 /** The header as the pane reads it: the project's name, and its branch and commit when git answers. */
 async function headOf(dir: string): Promise<MinosHead> {
@@ -195,7 +215,7 @@ const windows = fitWindows(BODY_ROWS, { files: 0, prompts: 0 }, content, view)
 const screen = stand(screenOf({ ...content, windows }, view), BODY_ROWS, rowsOf)
 const shownLines: PaneLine[] = [...screen.head, ...screen.body, ...screen.foot]
 const pane: Line[] = shownLines.flatMap((line): Line[] => {
-  if (!Array.isArray(line)) return codeLines(line.source)
+  if (!Array.isArray(line)) return codeLines(line)
   const [row = []] = indent([line], 2)
   return [{ runs: row.map((s) => {
     const { color, backgroundColor, bold } = painted(s, SET)
@@ -231,7 +251,7 @@ const text = (line: Line, row: number, col: number, span: number) => {
   if (spans !== '') drawn.push(`  <text x="${x(col)}" y="${y(row)}" xml:space="preserve">${spans}</text>`)
 }
 tail.forEach((line, i) => text(line, i, 0, CHAT))
-pane.forEach((line, i) => text(line, i, CHAT + GAP, PANE))
+pane.forEach((line, i) => text(line, i, CHAT + GAP + (line.left ?? 0), line.span ?? PANE))
 
 // The rule between the chat and the pane, as the terminal draws a docked pane.
 const ruleX = x(CHAT + 1) + CHAR_WIDTH / 2

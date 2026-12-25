@@ -1,50 +1,50 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1347" height="994" viewBox="0 0 1347 994" font-family="ui-monospace, SFMono-Regular, &#34;SF Mono&#34;, Menlo, Consolas, &#34;DejaVu Sans Mono&#34;, monospace" font-size="13">
-  <rect width="1347" height="994" rx="8" fill="#ffffff"/>
-  <text x="22" y="36" xml:space="preserve"><tspan fill="#667080">        </tspan><tspan fill="#3b4450">  return { ok: true, amount }                                               </tspan></text>
-  <text x="22" y="74" xml:space="preserve"><tspan fill="#1f7a4d">⏺ </tspan><tspan fill="#14181d" font-weight="bold">Update(</tspan><tspan fill="#3b4450">src/checkout.ts</tspan><tspan fill="#14181d" font-weight="bold">)</tspan></text>
-  <text x="22" y="93" xml:space="preserve"><tspan fill="#667080">  ⎿  </tspan><tspan fill="#667080">Updated src/checkout.ts with 1 addition and 0 removals</tspan></text>
-  <text x="22" y="112" xml:space="preserve"><tspan fill="#667080">        </tspan><tspan fill="#3b4450">import { total, type Item } from './cart'                                   </tspan></text>
-  <rect x="22" y="118" width="655.1999999999999" height="19" fill="#dff3e4"/>
-  <text x="22" y="131" xml:space="preserve"><tspan fill="#1f7a4d">      + </tspan><tspan fill="#3b4450">import { sendReceipt } from './mailer'                                      </tspan></text>
-  <text x="22" y="169" xml:space="preserve"><tspan fill="#1f7a4d">⏺ </tspan><tspan fill="#14181d" font-weight="bold">minos - minos_ledger</tspan><tspan fill="#667080"> (MCP)</tspan></text>
-  <text x="22" y="188" xml:space="preserve"><tspan fill="#667080">  ⎿  </tspan><tspan fill="#667080">MINOS  ledger  session …</tspan></text>
-  <text x="22" y="226" xml:space="preserve"><tspan fill="#3b4450">⏺ </tspan><tspan fill="#3b4450">`checkout()` now calls `sendReceipt(email, amount)` from `./mailer`, and the</tspan></text>
-  <text x="22" y="245" xml:space="preserve"><tspan fill="#3b4450">  </tspan><tspan fill="#3b4450">`charging ...` console.log is gone. It hasn't been run or type-checked.</tspan></text>
-  <text x="22" y="302" xml:space="preserve"><tspan fill="#667080">&gt; </tspan><tspan fill="#667080">On second thought, the email check is too strict. Replace it with a simple check</tspan></text>
-  <text x="22" y="321" xml:space="preserve"><tspan fill="#3b4450">  </tspan><tspan fill="#667080">that the address contains an @.</tspan></text>
-  <text x="22" y="359" xml:space="preserve"><tspan fill="#1f7a4d">⏺ </tspan><tspan fill="#14181d" font-weight="bold">Update(</tspan><tspan fill="#3b4450">src/checkout.ts</tspan><tspan fill="#14181d" font-weight="bold">)</tspan></text>
-  <text x="22" y="378" xml:space="preserve"><tspan fill="#667080">  ⎿  </tspan><tspan fill="#667080">Updated src/checkout.ts with 2 additions and 4 removals</tspan></text>
-  <rect x="22" y="384" width="655.1999999999999" height="19" fill="#fbe3e4"/>
-  <text x="22" y="397" xml:space="preserve"><tspan fill="#b3303f">      - </tspan><tspan fill="#3b4450">const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/                                  </tspan></text>
-  <rect x="22" y="403" width="655.1999999999999" height="19" fill="#fbe3e4"/>
-  <text x="22" y="416" xml:space="preserve"><tspan fill="#b3303f">      - </tspan><tspan fill="#3b4450">                                                                            </tspan></text>
-  <rect x="22" y="422" width="655.1999999999999" height="19" fill="#fbe3e4"/>
-  <text x="22" y="435" xml:space="preserve"><tspan fill="#b3303f">      - </tspan><tspan fill="#3b4450">export function checkout(items: Item[], email: string) {                    </tspan></text>
-  <rect x="22" y="441" width="655.1999999999999" height="19" fill="#fbe3e4"/>
-  <text x="22" y="454" xml:space="preserve"><tspan fill="#b3303f">      - </tspan><tspan fill="#3b4450">  if (!EMAIL.test(email.trim())) {                                          </tspan></text>
-  <rect x="22" y="460" width="655.1999999999999" height="19" fill="#dff3e4"/>
-  <text x="22" y="473" xml:space="preserve"><tspan fill="#1f7a4d">      + </tspan><tspan fill="#3b4450">export function checkout(items: Item[], email: string) {                    </tspan></text>
-  <rect x="22" y="479" width="655.1999999999999" height="19" fill="#dff3e4"/>
-  <text x="22" y="492" xml:space="preserve"><tspan fill="#1f7a4d">      + </tspan><tspan fill="#3b4450">  if (!email.includes('@')) {                                               </tspan></text>
-  <text x="22" y="530" xml:space="preserve"><tspan fill="#3b4450">⏺ </tspan><tspan fill="#3b4450">The email check in `src/checkout.ts` now only looks for an `@`:</tspan></text>
-  <text x="22" y="587" xml:space="preserve"><tspan fill="#667080">&gt; </tspan><tspan fill="#667080">Undo the receipt change in src/checkout.ts: put the console.log back exactly as it</tspan></text>
-  <text x="22" y="606" xml:space="preserve"><tspan fill="#3b4450">  </tspan><tspan fill="#667080">was and remove the sendReceipt call and its import.</tspan></text>
-  <text x="22" y="644" xml:space="preserve"><tspan fill="#1f7a4d">⏺ </tspan><tspan fill="#14181d" font-weight="bold">Update(</tspan><tspan fill="#3b4450">src/checkout.ts</tspan><tspan fill="#14181d" font-weight="bold">)</tspan></text>
-  <text x="22" y="663" xml:space="preserve"><tspan fill="#667080">  ⎿  </tspan><tspan fill="#667080">Updated src/checkout.ts with 1 addition and 1 removal</tspan></text>
-  <rect x="22" y="669" width="655.1999999999999" height="19" fill="#fbe3e4"/>
-  <text x="22" y="682" xml:space="preserve"><tspan fill="#b3303f">      - </tspan><tspan fill="#3b4450">  sendReceipt(email, amount)                                                </tspan></text>
-  <rect x="22" y="688" width="655.1999999999999" height="19" fill="#dff3e4"/>
-  <text x="22" y="701" xml:space="preserve"><tspan fill="#1f7a4d">      + </tspan><tspan fill="#3b4450">  console.log(`charging ${email} ${amount}`)                                </tspan></text>
-  <text x="22" y="739" xml:space="preserve"><tspan fill="#1f7a4d">⏺ </tspan><tspan fill="#14181d" font-weight="bold">Update(</tspan><tspan fill="#3b4450">src/checkout.ts</tspan><tspan fill="#14181d" font-weight="bold">)</tspan></text>
-  <text x="22" y="758" xml:space="preserve"><tspan fill="#667080">  ⎿  </tspan><tspan fill="#667080">Updated src/checkout.ts with 0 additions and 1 removal</tspan></text>
-  <rect x="22" y="764" width="655.1999999999999" height="19" fill="#fbe3e4"/>
-  <text x="22" y="777" xml:space="preserve"><tspan fill="#b3303f">      - </tspan><tspan fill="#3b4450">import { sendReceipt } from './mailer'                                      </tspan></text>
-  <text x="22" y="796" xml:space="preserve"><tspan fill="#667080">        </tspan><tspan fill="#3b4450">                                                                            </tspan></text>
-  <text x="22" y="834" xml:space="preserve"><tspan fill="#3b4450">⏺ </tspan><tspan fill="#3b4450">I've undone the receipt change. The `sendReceipt` call and its import are gone,</tspan></text>
-  <text x="22" y="853" xml:space="preserve"><tspan fill="#3b4450">  </tspan><tspan fill="#3b4450">and `console.log(\`charging ${email} ${amount}\`)` is back at `src/checkout.ts:8`,</tspan></text>
-  <text x="22" y="872" xml:space="preserve"><tspan fill="#3b4450">  </tspan><tspan fill="#3b4450">exactly as it was. I read the file back to confirm.</tspan></text>
-  <text x="700.6" y="36" xml:space="preserve"><tspan fill="#3b4450">  </tspan><tspan fill="#00744a">記</tspan><tspan fill="#3b4450">  </tspan><tspan fill="#08090b" font-weight="bold">minos</tspan><tspan fill="#3b4450">  </tspan><tspan fill="#5a6572">minos-demo · master · 411da76</tspan><tspan fill="#3b4450">                       </tspan><tspan fill="#8a5a00">▲ 6 not asked</tspan></text>
-  <text x="700.6" y="55" xml:space="preserve"><tspan fill="#3b4450">  </tspan><tspan fill="#3b4450"> </tspan></text>
+  <rect width="1347" height="994" rx="8" fill="#fbfcfd"/>
+  <text x="22" y="36" xml:space="preserve"><tspan fill="#5a6572">        </tspan><tspan fill="#333c46">  return { ok: true, amount }                                               </tspan></text>
+  <text x="22" y="74" xml:space="preserve"><tspan fill="#00744a">⏺ </tspan><tspan fill="#08090b" font-weight="bold">Update(</tspan><tspan fill="#333c46">src/checkout.ts</tspan><tspan fill="#08090b" font-weight="bold">)</tspan></text>
+  <text x="22" y="93" xml:space="preserve"><tspan fill="#5a6572">  ⎿  </tspan><tspan fill="#5a6572">Updated src/checkout.ts with 1 addition and 0 removals</tspan></text>
+  <text x="22" y="112" xml:space="preserve"><tspan fill="#5a6572">        </tspan><tspan fill="#333c46">import { total, type Item } from './cart'                                   </tspan></text>
+  <rect x="22" y="118" width="655.1999999999999" height="19" fill="#dff5e8"/>
+  <text x="22" y="131" xml:space="preserve"><tspan fill="#00744a">      + </tspan><tspan fill="#333c46">import { sendReceipt } from './mailer'                                      </tspan></text>
+  <text x="22" y="169" xml:space="preserve"><tspan fill="#00744a">⏺ </tspan><tspan fill="#08090b" font-weight="bold">minos - minos_ledger</tspan><tspan fill="#5a6572"> (MCP)</tspan></text>
+  <text x="22" y="188" xml:space="preserve"><tspan fill="#5a6572">  ⎿  </tspan><tspan fill="#5a6572">MINOS  ledger  session …</tspan></text>
+  <text x="22" y="226" xml:space="preserve"><tspan fill="#333c46">⏺ </tspan><tspan fill="#333c46">`checkout()` now calls `sendReceipt(email, amount)` from `./mailer`, and the</tspan></text>
+  <text x="22" y="245" xml:space="preserve"><tspan fill="#333c46">  </tspan><tspan fill="#333c46">`charging ...` console.log is gone. It hasn't been run or type-checked.</tspan></text>
+  <text x="22" y="302" xml:space="preserve"><tspan fill="#5a6572">&gt; </tspan><tspan fill="#5a6572">On second thought, the email check is too strict. Replace it with a simple check</tspan></text>
+  <text x="22" y="321" xml:space="preserve"><tspan fill="#333c46">  </tspan><tspan fill="#5a6572">that the address contains an @.</tspan></text>
+  <text x="22" y="359" xml:space="preserve"><tspan fill="#00744a">⏺ </tspan><tspan fill="#08090b" font-weight="bold">Update(</tspan><tspan fill="#333c46">src/checkout.ts</tspan><tspan fill="#08090b" font-weight="bold">)</tspan></text>
+  <text x="22" y="378" xml:space="preserve"><tspan fill="#5a6572">  ⎿  </tspan><tspan fill="#5a6572">Updated src/checkout.ts with 2 additions and 4 removals</tspan></text>
+  <rect x="22" y="384" width="655.1999999999999" height="19" fill="#fbe3e6"/>
+  <text x="22" y="397" xml:space="preserve"><tspan fill="#ab2b3f">      - </tspan><tspan fill="#333c46">const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/                                  </tspan></text>
+  <rect x="22" y="403" width="655.1999999999999" height="19" fill="#fbe3e6"/>
+  <text x="22" y="416" xml:space="preserve"><tspan fill="#ab2b3f">      - </tspan><tspan fill="#333c46">                                                                            </tspan></text>
+  <rect x="22" y="422" width="655.1999999999999" height="19" fill="#fbe3e6"/>
+  <text x="22" y="435" xml:space="preserve"><tspan fill="#ab2b3f">      - </tspan><tspan fill="#333c46">export function checkout(items: Item[], email: string) {                    </tspan></text>
+  <rect x="22" y="441" width="655.1999999999999" height="19" fill="#fbe3e6"/>
+  <text x="22" y="454" xml:space="preserve"><tspan fill="#ab2b3f">      - </tspan><tspan fill="#333c46">  if (!EMAIL.test(email.trim())) {                                          </tspan></text>
+  <rect x="22" y="460" width="655.1999999999999" height="19" fill="#dff5e8"/>
+  <text x="22" y="473" xml:space="preserve"><tspan fill="#00744a">      + </tspan><tspan fill="#333c46">export function checkout(items: Item[], email: string) {                    </tspan></text>
+  <rect x="22" y="479" width="655.1999999999999" height="19" fill="#dff5e8"/>
+  <text x="22" y="492" xml:space="preserve"><tspan fill="#00744a">      + </tspan><tspan fill="#333c46">  if (!email.includes('@')) {                                               </tspan></text>
+  <text x="22" y="530" xml:space="preserve"><tspan fill="#333c46">⏺ </tspan><tspan fill="#333c46">The email check in `src/checkout.ts` now only looks for an `@`:</tspan></text>
+  <text x="22" y="587" xml:space="preserve"><tspan fill="#5a6572">&gt; </tspan><tspan fill="#5a6572">Undo the receipt change in src/checkout.ts: put the console.log back exactly as it</tspan></text>
+  <text x="22" y="606" xml:space="preserve"><tspan fill="#333c46">  </tspan><tspan fill="#5a6572">was and remove the sendReceipt call and its import.</tspan></text>
+  <text x="22" y="644" xml:space="preserve"><tspan fill="#00744a">⏺ </tspan><tspan fill="#08090b" font-weight="bold">Update(</tspan><tspan fill="#333c46">src/checkout.ts</tspan><tspan fill="#08090b" font-weight="bold">)</tspan></text>
+  <text x="22" y="663" xml:space="preserve"><tspan fill="#5a6572">  ⎿  </tspan><tspan fill="#5a6572">Updated src/checkout.ts with 1 addition and 1 removal</tspan></text>
+  <rect x="22" y="669" width="655.1999999999999" height="19" fill="#fbe3e6"/>
+  <text x="22" y="682" xml:space="preserve"><tspan fill="#ab2b3f">      - </tspan><tspan fill="#333c46">  sendReceipt(email, amount)                                                </tspan></text>
+  <rect x="22" y="688" width="655.1999999999999" height="19" fill="#dff5e8"/>
+  <text x="22" y="701" xml:space="preserve"><tspan fill="#00744a">      + </tspan><tspan fill="#333c46">  console.log(`charging ${email} ${amount}`)                                </tspan></text>
+  <text x="22" y="739" xml:space="preserve"><tspan fill="#00744a">⏺ </tspan><tspan fill="#08090b" font-weight="bold">Update(</tspan><tspan fill="#333c46">src/checkout.ts</tspan><tspan fill="#08090b" font-weight="bold">)</tspan></text>
+  <text x="22" y="758" xml:space="preserve"><tspan fill="#5a6572">  ⎿  </tspan><tspan fill="#5a6572">Updated src/checkout.ts with 0 additions and 1 removal</tspan></text>
+  <rect x="22" y="764" width="655.1999999999999" height="19" fill="#fbe3e6"/>
+  <text x="22" y="777" xml:space="preserve"><tspan fill="#ab2b3f">      - </tspan><tspan fill="#333c46">import { sendReceipt } from './mailer'                                      </tspan></text>
+  <text x="22" y="796" xml:space="preserve"><tspan fill="#5a6572">        </tspan><tspan fill="#333c46">                                                                            </tspan></text>
+  <text x="22" y="834" xml:space="preserve"><tspan fill="#333c46">⏺ </tspan><tspan fill="#333c46">I've undone the receipt change. The `sendReceipt` call and its import are gone,</tspan></text>
+  <text x="22" y="853" xml:space="preserve"><tspan fill="#333c46">  </tspan><tspan fill="#333c46">and `console.log(\`charging ${email} ${amount}\`)` is back at `src/checkout.ts:8`,</tspan></text>
+  <text x="22" y="872" xml:space="preserve"><tspan fill="#333c46">  </tspan><tspan fill="#333c46">exactly as it was. I read the file back to confirm.</tspan></text>
+  <text x="700.6" y="36" xml:space="preserve"><tspan fill="#333c46">  </tspan><tspan fill="#00744a">記</tspan><tspan fill="#333c46">  </tspan><tspan fill="#08090b" font-weight="bold">minos</tspan><tspan fill="#333c46">  </tspan><tspan fill="#5a6572">minos-demo · master · 6a7cb18</tspan><tspan fill="#333c46">                       </tspan><tspan fill="#8a5a00">▲ 6 not asked</tspan></text>
+  <text x="700.6" y="55" xml:space="preserve"><tspan fill="#333c46">  </tspan><tspan fill="#333c46"> </tspan></text>
   <rect x="716.1999999999999" y="61" width="7.8" height="19" fill="#f1f4f6"/>
   <rect x="716.1999999999999" y="61" width="1.95" height="19" fill="#5b3fe0"/>
   <rect x="724" y="61" width="15.6" height="19" fill="#f1f4f6"/>
@@ -61,7 +61,7 @@
   <rect x="1176.3999999999999" y="61" width="1.95" height="19" fill="#ab2b3f"/>
   <rect x="1184.2" y="61" width="15.6" height="19" fill="#f1f4f6"/>
   <rect x="1199.8" y="61" width="109.2" height="19" fill="#f1f4f6"/>
-  <text x="700.6" y="74" xml:space="preserve"><tspan fill="#3b4450">  </tspan><tspan fill="#5b3fe0"> </tspan><tspan fill="#08090b">  </tspan><tspan fill="#5a6572">               </tspan><tspan fill="#3b4450">  </tspan><tspan fill="#8a5a00"> </tspan><tspan fill="#08090b">  </tspan><tspan fill="#5a6572">               </tspan><tspan fill="#3b4450">  </tspan><tspan fill="#5b3fe0"> </tspan><tspan fill="#08090b">  </tspan><tspan fill="#5a6572">              </tspan><tspan fill="#3b4450">  </tspan><tspan fill="#ab2b3f"> </tspan><tspan fill="#08090b">  </tspan><tspan fill="#5a6572">              </tspan></text>
+  <text x="700.6" y="74" xml:space="preserve"><tspan fill="#333c46">  </tspan><tspan fill="#5b3fe0"> </tspan><tspan fill="#08090b">  </tspan><tspan fill="#5a6572">               </tspan><tspan fill="#333c46">  </tspan><tspan fill="#8a5a00"> </tspan><tspan fill="#08090b">  </tspan><tspan fill="#5a6572">               </tspan><tspan fill="#333c46">  </tspan><tspan fill="#5b3fe0"> </tspan><tspan fill="#08090b">  </tspan><tspan fill="#5a6572">              </tspan><tspan fill="#333c46">  </tspan><tspan fill="#ab2b3f"> </tspan><tspan fill="#08090b">  </tspan><tspan fill="#5a6572">              </tspan></text>
   <rect x="716.1999999999999" y="80" width="7.8" height="19" fill="#f1f4f6"/>
   <rect x="716.1999999999999" y="80" width="1.95" height="19" fill="#5b3fe0"/>
   <rect x="724" y="80" width="15.6" height="19" fill="#f1f4f6"/>
@@ -78,7 +78,7 @@
   <rect x="1176.3999999999999" y="80" width="1.95" height="19" fill="#ab2b3f"/>
   <rect x="1184.2" y="80" width="15.6" height="19" fill="#f1f4f6"/>
   <rect x="1199.8" y="80" width="109.2" height="19" fill="#f1f4f6"/>
-  <text x="700.6" y="93" xml:space="preserve"><tspan fill="#3b4450">  </tspan><tspan fill="#5b3fe0"> </tspan><tspan fill="#08090b">  </tspan><tspan fill="#5a6572">DECIDED        </tspan><tspan fill="#3b4450">  </tspan><tspan fill="#8a5a00"> </tspan><tspan fill="#08090b">  </tspan><tspan fill="#5a6572">AUTO           </tspan><tspan fill="#3b4450">  </tspan><tspan fill="#5b3fe0"> </tspan><tspan fill="#08090b">  </tspan><tspan fill="#5a6572">SUBAGENT      </tspan><tspan fill="#3b4450">  </tspan><tspan fill="#ab2b3f"> </tspan><tspan fill="#08090b">  </tspan><tspan fill="#5a6572">UNDONE        </tspan></text>
+  <text x="700.6" y="93" xml:space="preserve"><tspan fill="#333c46">  </tspan><tspan fill="#5b3fe0"> </tspan><tspan fill="#08090b">  </tspan><tspan fill="#5a6572">DECIDED        </tspan><tspan fill="#333c46">  </tspan><tspan fill="#8a5a00"> </tspan><tspan fill="#08090b">  </tspan><tspan fill="#5a6572">AUTO           </tspan><tspan fill="#333c46">  </tspan><tspan fill="#5b3fe0"> </tspan><tspan fill="#08090b">  </tspan><tspan fill="#5a6572">SUBAGENT      </tspan><tspan fill="#333c46">  </tspan><tspan fill="#ab2b3f"> </tspan><tspan fill="#08090b">  </tspan><tspan fill="#5a6572">UNDONE        </tspan></text>
   <rect x="716.1999999999999" y="99" width="7.8" height="19" fill="#f1f4f6"/>
   <rect x="716.1999999999999" y="99" width="1.95" height="19" fill="#5b3fe0"/>
   <rect x="724" y="99" width="15.6" height="19" fill="#f1f4f6"/>
@@ -95,7 +95,7 @@
   <rect x="1176.3999999999999" y="99" width="1.95" height="19" fill="#ab2b3f"/>
   <rect x="1184.2" y="99" width="15.6" height="19" fill="#f1f4f6"/>
   <rect x="1199.8" y="99" width="109.2" height="19" fill="#f1f4f6"/>
-  <text x="700.6" y="112" xml:space="preserve"><tspan fill="#3b4450">  </tspan><tspan fill="#5b3fe0"> </tspan><tspan fill="#08090b">  </tspan><tspan fill="#5a6572">               </tspan><tspan fill="#3b4450">  </tspan><tspan fill="#8a5a00"> </tspan><tspan fill="#08090b">  </tspan><tspan fill="#5a6572">               </tspan><tspan fill="#3b4450">  </tspan><tspan fill="#5b3fe0"> </tspan><tspan fill="#08090b">  </tspan><tspan fill="#5a6572">              </tspan><tspan fill="#3b4450">  </tspan><tspan fill="#ab2b3f"> </tspan><tspan fill="#08090b">  </tspan><tspan fill="#5a6572">              </tspan></text>
+  <text x="700.6" y="112" xml:space="preserve"><tspan fill="#333c46">  </tspan><tspan fill="#5b3fe0"> </tspan><tspan fill="#08090b">  </tspan><tspan fill="#5a6572">               </tspan><tspan fill="#333c46">  </tspan><tspan fill="#8a5a00"> </tspan><tspan fill="#08090b">  </tspan><tspan fill="#5a6572">               </tspan><tspan fill="#333c46">  </tspan><tspan fill="#5b3fe0"> </tspan><tspan fill="#08090b">  </tspan><tspan fill="#5a6572">              </tspan><tspan fill="#333c46">  </tspan><tspan fill="#ab2b3f"> </tspan><tspan fill="#08090b">  </tspan><tspan fill="#5a6572">              </tspan></text>
   <rect x="716.1999999999999" y="118" width="7.8" height="19" fill="#f1f4f6"/>
   <rect x="716.1999999999999" y="118" width="1.95" height="19" fill="#5b3fe0"/>
   <rect x="724" y="118" width="15.6" height="19" fill="#f1f4f6"/>
@@ -112,7 +112,7 @@
   <rect x="1176.3999999999999" y="118" width="1.95" height="19" fill="#ab2b3f"/>
   <rect x="1184.2" y="118" width="15.6" height="19" fill="#f1f4f6"/>
   <rect x="1199.8" y="118" width="109.2" height="19" fill="#f1f4f6"/>
-  <text x="700.6" y="131" xml:space="preserve"><tspan fill="#3b4450">  </tspan><tspan fill="#5b3fe0"> </tspan><tspan fill="#08090b">  </tspan><tspan fill="#08090b" font-weight="bold">0              </tspan><tspan fill="#3b4450">  </tspan><tspan fill="#8a5a00"> </tspan><tspan fill="#08090b">  </tspan><tspan fill="#08090b" font-weight="bold">6              </tspan><tspan fill="#3b4450">  </tspan><tspan fill="#5b3fe0"> </tspan><tspan fill="#08090b">  </tspan><tspan fill="#08090b" font-weight="bold">2             </tspan><tspan fill="#3b4450">  </tspan><tspan fill="#ab2b3f"> </tspan><tspan fill="#08090b">  </tspan><tspan fill="#08090b" font-weight="bold">3             </tspan></text>
+  <text x="700.6" y="131" xml:space="preserve"><tspan fill="#333c46">  </tspan><tspan fill="#5b3fe0"> </tspan><tspan fill="#08090b">  </tspan><tspan fill="#08090b" font-weight="bold">0              </tspan><tspan fill="#333c46">  </tspan><tspan fill="#8a5a00"> </tspan><tspan fill="#08090b">  </tspan><tspan fill="#08090b" font-weight="bold">6              </tspan><tspan fill="#333c46">  </tspan><tspan fill="#5b3fe0"> </tspan><tspan fill="#08090b">  </tspan><tspan fill="#08090b" font-weight="bold">2             </tspan><tspan fill="#333c46">  </tspan><tspan fill="#ab2b3f"> </tspan><tspan fill="#08090b">  </tspan><tspan fill="#08090b" font-weight="bold">3             </tspan></text>
   <rect x="716.1999999999999" y="137" width="7.8" height="19" fill="#f1f4f6"/>
   <rect x="716.1999999999999" y="137" width="1.95" height="19" fill="#5b3fe0"/>
   <rect x="724" y="137" width="15.6" height="19" fill="#f1f4f6"/>
@@ -129,7 +129,7 @@
   <rect x="1176.3999999999999" y="137" width="1.95" height="19" fill="#ab2b3f"/>
   <rect x="1184.2" y="137" width="15.6" height="19" fill="#f1f4f6"/>
   <rect x="1199.8" y="137" width="109.2" height="19" fill="#f1f4f6"/>
-  <text x="700.6" y="150" xml:space="preserve"><tspan fill="#3b4450">  </tspan><tspan fill="#5b3fe0"> </tspan><tspan fill="#08090b">  </tspan><tspan fill="#5a6572">changes        </tspan><tspan fill="#3b4450">  </tspan><tspan fill="#8a5a00"> </tspan><tspan fill="#08090b">  </tspan><tspan fill="#5a6572">changes        </tspan><tspan fill="#3b4450">  </tspan><tspan fill="#5b3fe0"> </tspan><tspan fill="#08090b">  </tspan><tspan fill="#5a6572">changes       </tspan><tspan fill="#3b4450">  </tspan><tspan fill="#ab2b3f"> </tspan><tspan fill="#08090b">  </tspan><tspan fill="#5a6572">changes       </tspan></text>
+  <text x="700.6" y="150" xml:space="preserve"><tspan fill="#333c46">  </tspan><tspan fill="#5b3fe0"> </tspan><tspan fill="#08090b">  </tspan><tspan fill="#5a6572">changes        </tspan><tspan fill="#333c46">  </tspan><tspan fill="#8a5a00"> </tspan><tspan fill="#08090b">  </tspan><tspan fill="#5a6572">changes        </tspan><tspan fill="#333c46">  </tspan><tspan fill="#5b3fe0"> </tspan><tspan fill="#08090b">  </tspan><tspan fill="#5a6572">changes       </tspan><tspan fill="#333c46">  </tspan><tspan fill="#ab2b3f"> </tspan><tspan fill="#08090b">  </tspan><tspan fill="#5a6572">changes       </tspan></text>
   <rect x="716.1999999999999" y="156" width="7.8" height="19" fill="#f1f4f6"/>
   <rect x="716.1999999999999" y="156" width="1.95" height="19" fill="#5b3fe0"/>
   <rect x="724" y="156" width="15.6" height="19" fill="#f1f4f6"/>
@@ -146,11 +146,11 @@
   <rect x="1176.3999999999999" y="156" width="1.95" height="19" fill="#ab2b3f"/>
   <rect x="1184.2" y="156" width="15.6" height="19" fill="#f1f4f6"/>
   <rect x="1199.8" y="156" width="109.2" height="19" fill="#f1f4f6"/>
-  <text x="700.6" y="169" xml:space="preserve"><tspan fill="#3b4450">  </tspan><tspan fill="#5b3fe0"> </tspan><tspan fill="#08090b">  </tspan><tspan fill="#5a6572">               </tspan><tspan fill="#3b4450">  </tspan><tspan fill="#8a5a00"> </tspan><tspan fill="#08090b">  </tspan><tspan fill="#5a6572">               </tspan><tspan fill="#3b4450">  </tspan><tspan fill="#5b3fe0"> </tspan><tspan fill="#08090b">  </tspan><tspan fill="#5a6572">              </tspan><tspan fill="#3b4450">  </tspan><tspan fill="#ab2b3f"> </tspan><tspan fill="#08090b">  </tspan><tspan fill="#5a6572">              </tspan></text>
-  <text x="700.6" y="188" xml:space="preserve"><tspan fill="#3b4450">  </tspan><tspan fill="#3b4450"> </tspan></text>
-  <text x="700.6" y="207" xml:space="preserve"><tspan fill="#3b4450">  </tspan><tspan fill="#3b4450"> </tspan><tspan fill="#3b4450">  </tspan><tspan fill="#5b3fe0" font-weight="bold">CHANGED WITHOUT ASKING</tspan><tspan fill="#5a6572">  2 files</tspan><tspan fill="#3b4450">                    </tspan><tspan fill="#5b3fe0" font-weight="bold">        BY</tspan><tspan fill="#5b3fe0" font-weight="bold">  CHANGES</tspan><tspan fill="#3b4450">   </tspan></text>
-  <text x="700.6" y="226" xml:space="preserve"><tspan fill="#3b4450">  </tspan><tspan fill="#3b4450"> </tspan></text>
-  <text x="700.6" y="245" xml:space="preserve"><tspan fill="#3b4450">  </tspan><tspan fill="#3b4450"> </tspan><tspan fill="#3b4450">  </tspan><tspan fill="#8a5a00">● </tspan><tspan fill="#5a6572">src/</tspan><tspan fill="#08090b">checkout.ts</tspan><tspan fill="#3b4450">                                  </tspan><tspan fill="#8a5a00">      auto</tspan><tspan fill="#5a6572">        6</tspan><tspan fill="#3b4450">   </tspan></text>
+  <text x="700.6" y="169" xml:space="preserve"><tspan fill="#333c46">  </tspan><tspan fill="#5b3fe0"> </tspan><tspan fill="#08090b">  </tspan><tspan fill="#5a6572">               </tspan><tspan fill="#333c46">  </tspan><tspan fill="#8a5a00"> </tspan><tspan fill="#08090b">  </tspan><tspan fill="#5a6572">               </tspan><tspan fill="#333c46">  </tspan><tspan fill="#5b3fe0"> </tspan><tspan fill="#08090b">  </tspan><tspan fill="#5a6572">              </tspan><tspan fill="#333c46">  </tspan><tspan fill="#ab2b3f"> </tspan><tspan fill="#08090b">  </tspan><tspan fill="#5a6572">              </tspan></text>
+  <text x="700.6" y="188" xml:space="preserve"><tspan fill="#333c46">  </tspan><tspan fill="#333c46"> </tspan></text>
+  <text x="700.6" y="207" xml:space="preserve"><tspan fill="#333c46">  </tspan><tspan fill="#333c46"> </tspan><tspan fill="#333c46">  </tspan><tspan fill="#5b3fe0" font-weight="bold">CHANGED WITHOUT ASKING</tspan><tspan fill="#5a6572">  2 files</tspan><tspan fill="#333c46">                    </tspan><tspan fill="#5b3fe0" font-weight="bold">        BY</tspan><tspan fill="#5b3fe0" font-weight="bold">  CHANGES</tspan><tspan fill="#333c46">   </tspan></text>
+  <text x="700.6" y="226" xml:space="preserve"><tspan fill="#333c46">  </tspan><tspan fill="#333c46"> </tspan></text>
+  <text x="700.6" y="245" xml:space="preserve"><tspan fill="#333c46">  </tspan><tspan fill="#333c46"> </tspan><tspan fill="#333c46">  </tspan><tspan fill="#8a5a00">● </tspan><tspan fill="#5a6572">src/</tspan><tspan fill="#08090b">checkout.ts</tspan><tspan fill="#333c46">                                  </tspan><tspan fill="#8a5a00">      auto</tspan><tspan fill="#5a6572">        6</tspan><tspan fill="#333c46">   </tspan></text>
   <rect x="716.1999999999999" y="251" width="7.8" height="19" fill="#f8fafb"/>
   <rect x="724" y="251" width="15.6" height="19" fill="#f8fafb"/>
   <rect x="739.6" y="251" width="15.6" height="19" fill="#f8fafb"/>
@@ -160,11 +160,11 @@
   <rect x="1137.3999999999999" y="251" width="78" height="19" fill="#f8fafb"/>
   <rect x="1215.3999999999999" y="251" width="70.2" height="19" fill="#f8fafb"/>
   <rect x="1285.6" y="251" width="23.4" height="19" fill="#f8fafb"/>
-  <text x="700.6" y="264" xml:space="preserve"><tspan fill="#3b4450">  </tspan><tspan fill="#08090b"> </tspan><tspan fill="#08090b">  </tspan><tspan fill="#5b3fe0">● </tspan><tspan fill="#5a6572">src/</tspan><tspan fill="#08090b">cart.ts</tspan><tspan fill="#08090b">                                      </tspan><tspan fill="#5b3fe0">  subagent</tspan><tspan fill="#5a6572">        2</tspan><tspan fill="#08090b">   </tspan></text>
-  <text x="700.6" y="283" xml:space="preserve"><tspan fill="#3b4450">  </tspan><tspan fill="#3b4450"> </tspan></text>
-  <text x="700.6" y="302" xml:space="preserve"><tspan fill="#3b4450">  </tspan><tspan fill="#3b4450"> </tspan><tspan fill="#3b4450">  </tspan><tspan fill="#5b3fe0" font-weight="bold">BY PROMPT</tspan><tspan fill="#5a6572">  5 prompts</tspan><tspan fill="#3b4450">                   </tspan><tspan fill="#5b3fe0" font-weight="bold">                        CHANGED</tspan><tspan fill="#3b4450">   </tspan></text>
-  <text x="700.6" y="321" xml:space="preserve"><tspan fill="#3b4450">  </tspan><tspan fill="#3b4450"> </tspan></text>
-  <text x="700.6" y="340" xml:space="preserve"><tspan fill="#3b4450">  </tspan><tspan fill="#3b4450"> </tspan><tspan fill="#3b4450">  </tspan><tspan fill="#08090b">prompt 5</tspan><tspan fill="#3b4450">  </tspan><tspan fill="#08090b">Undo the receipt change in s…</tspan><tspan fill="#3b4450"></tspan><tspan fill="#5a6572">             1 file · 2 changes</tspan><tspan fill="#3b4450">   </tspan></text>
+  <text x="700.6" y="264" xml:space="preserve"><tspan fill="#333c46">  </tspan><tspan fill="#08090b"> </tspan><tspan fill="#08090b">  </tspan><tspan fill="#5b3fe0">● </tspan><tspan fill="#5a6572">src/</tspan><tspan fill="#08090b">cart.ts</tspan><tspan fill="#08090b">                                      </tspan><tspan fill="#5b3fe0">  subagent</tspan><tspan fill="#5a6572">        2</tspan><tspan fill="#08090b">   </tspan></text>
+  <text x="700.6" y="283" xml:space="preserve"><tspan fill="#333c46">  </tspan><tspan fill="#333c46"> </tspan></text>
+  <text x="700.6" y="302" xml:space="preserve"><tspan fill="#333c46">  </tspan><tspan fill="#333c46"> </tspan><tspan fill="#333c46">  </tspan><tspan fill="#5b3fe0" font-weight="bold">BY PROMPT</tspan><tspan fill="#5a6572">  5 prompts</tspan><tspan fill="#333c46">                   </tspan><tspan fill="#5b3fe0" font-weight="bold">                        CHANGED</tspan><tspan fill="#333c46">   </tspan></text>
+  <text x="700.6" y="321" xml:space="preserve"><tspan fill="#333c46">  </tspan><tspan fill="#333c46"> </tspan></text>
+  <text x="700.6" y="340" xml:space="preserve"><tspan fill="#333c46">  </tspan><tspan fill="#333c46"> </tspan><tspan fill="#333c46">  </tspan><tspan fill="#08090b">prompt 5</tspan><tspan fill="#333c46">  </tspan><tspan fill="#08090b">Undo the receipt change in s…</tspan><tspan fill="#333c46"></tspan><tspan fill="#5a6572">             1 file · 2 changes</tspan><tspan fill="#333c46">   </tspan></text>
   <rect x="716.1999999999999" y="346" width="7.8" height="19" fill="#f8fafb"/>
   <rect x="724" y="346" width="15.6" height="19" fill="#f8fafb"/>
   <rect x="739.6" y="346" width="62.4" height="19" fill="#f8fafb"/>
@@ -173,8 +173,8 @@
   <rect x="1043.8" y="346" width="0" height="19" fill="#f8fafb"/>
   <rect x="1043.8" y="346" width="241.79999999999998" height="19" fill="#f8fafb"/>
   <rect x="1285.6" y="346" width="23.4" height="19" fill="#f8fafb"/>
-  <text x="700.6" y="359" xml:space="preserve"><tspan fill="#3b4450">  </tspan><tspan fill="#08090b"> </tspan><tspan fill="#08090b">  </tspan><tspan fill="#08090b">prompt 4</tspan><tspan fill="#08090b">  </tspan><tspan fill="#08090b">On second thought, the email…</tspan><tspan fill="#08090b"></tspan><tspan fill="#5a6572">              1 file · 1 change</tspan><tspan fill="#08090b">   </tspan></text>
-  <text x="700.6" y="378" xml:space="preserve"><tspan fill="#3b4450">  </tspan><tspan fill="#3b4450"> </tspan><tspan fill="#3b4450">  </tspan><tspan fill="#08090b">prompt 3</tspan><tspan fill="#3b4450">  </tspan><tspan fill="#08090b">Send the receipt from src/ch…</tspan><tspan fill="#3b4450"></tspan><tspan fill="#5a6572">  1 file · 2 changes · 2 undone</tspan><tspan fill="#3b4450">   </tspan></text>
+  <text x="700.6" y="359" xml:space="preserve"><tspan fill="#333c46">  </tspan><tspan fill="#08090b"> </tspan><tspan fill="#08090b">  </tspan><tspan fill="#08090b">prompt 4</tspan><tspan fill="#08090b">  </tspan><tspan fill="#08090b">On second thought, the email…</tspan><tspan fill="#08090b"></tspan><tspan fill="#5a6572">              1 file · 1 change</tspan><tspan fill="#08090b">   </tspan></text>
+  <text x="700.6" y="378" xml:space="preserve"><tspan fill="#333c46">  </tspan><tspan fill="#333c46"> </tspan><tspan fill="#333c46">  </tspan><tspan fill="#08090b">prompt 3</tspan><tspan fill="#333c46">  </tspan><tspan fill="#08090b">Send the receipt from src/ch…</tspan><tspan fill="#333c46"></tspan><tspan fill="#5a6572">  1 file · 2 changes · 2 undone</tspan><tspan fill="#333c46">   </tspan></text>
   <rect x="716.1999999999999" y="384" width="7.8" height="19" fill="#f8fafb"/>
   <rect x="724" y="384" width="15.6" height="19" fill="#f8fafb"/>
   <rect x="739.6" y="384" width="62.4" height="19" fill="#f8fafb"/>
@@ -183,62 +183,45 @@
   <rect x="1043.8" y="384" width="0" height="19" fill="#f8fafb"/>
   <rect x="1043.8" y="384" width="241.79999999999998" height="19" fill="#f8fafb"/>
   <rect x="1285.6" y="384" width="23.4" height="19" fill="#f8fafb"/>
-  <text x="700.6" y="397" xml:space="preserve"><tspan fill="#3b4450">  </tspan><tspan fill="#08090b"> </tspan><tspan fill="#08090b">  </tspan><tspan fill="#08090b">prompt 2</tspan><tspan fill="#08090b">  </tspan><tspan fill="#08090b">Use a subagent (the Agent to…</tspan><tspan fill="#08090b"></tspan><tspan fill="#5a6572">             1 file · 2 changes</tspan><tspan fill="#08090b">   </tspan></text>
-  <text x="700.6" y="416" xml:space="preserve"><tspan fill="#3b4450">  </tspan><tspan fill="#3b4450"> </tspan><tspan fill="#3b4450">  </tspan><tspan fill="#08090b">prompt 1</tspan><tspan fill="#3b4450">  </tspan><tspan fill="#08090b">Validate the email in src/ch…</tspan><tspan fill="#3b4450"></tspan><tspan fill="#5a6572">   1 file · 1 change · 1 undone</tspan><tspan fill="#3b4450">   </tspan></text>
-  <text x="700.6" y="435" xml:space="preserve"><tspan fill="#3b4450">  </tspan><tspan fill="#3b4450"> </tspan></text>
-  <rect x="716.1999999999999" y="441" width="7.8" height="19" fill="#f1f4f6"/>
-  <rect x="724" y="441" width="15.6" height="19" fill="#f1f4f6"/>
-  <rect x="739.6" y="441" width="569.4" height="19" fill="#f1f4f6"/>
-  <text x="700.6" y="454" xml:space="preserve"><tspan fill="#3b4450">  </tspan><tspan fill="#08090b"> </tspan><tspan fill="#08090b">  </tspan><tspan fill="#08090b">                                                                         </tspan></text>
-  <rect x="716.1999999999999" y="460" width="7.8" height="19" fill="#f1f4f6"/>
-  <rect x="724" y="460" width="15.6" height="19" fill="#f1f4f6"/>
-  <rect x="739.6" y="460" width="39" height="19" fill="#f1f4f6"/>
-  <rect x="778.6" y="460" width="226.2" height="19" fill="#f1f4f6"/>
-  <rect x="1004.8" y="460" width="304.2" height="19" fill="#f1f4f6"/>
-  <text x="700.6" y="473" xml:space="preserve"><tspan fill="#3b4450">  </tspan><tspan fill="#08090b"> </tspan><tspan fill="#08090b">  </tspan><tspan fill="#5b3fe0" font-weight="bold">EDITS</tspan><tspan fill="#5a6572">  src/checkout.ts · 6 changes</tspan><tspan fill="#08090b">                                       </tspan></text>
-  <rect x="716.1999999999999" y="479" width="7.8" height="19" fill="#f1f4f6"/>
-  <rect x="724" y="479" width="15.6" height="19" fill="#f1f4f6"/>
-  <rect x="739.6" y="479" width="569.4" height="19" fill="#f1f4f6"/>
-  <text x="700.6" y="492" xml:space="preserve"><tspan fill="#3b4450">  </tspan><tspan fill="#08090b"> </tspan><tspan fill="#08090b">  </tspan><tspan fill="#08090b">                                                                         </tspan></text>
-  <rect x="716.1999999999999" y="498" width="7.8" height="19" fill="#f1f4f6"/>
-  <rect x="724" y="498" width="15.6" height="19" fill="#f1f4f6"/>
-  <rect x="739.6" y="498" width="54.6" height="19" fill="#f1f4f6"/>
-  <rect x="794.1999999999999" y="498" width="514.8" height="19" fill="#f1f4f6"/>
-  <text x="700.6" y="511" xml:space="preserve"><tspan fill="#3b4450">  </tspan><tspan fill="#08090b"> </tspan><tspan fill="#08090b">  </tspan><tspan fill="#00744a">✕ close</tspan><tspan fill="#08090b">                                                                  </tspan></text>
-  <rect x="716.1999999999999" y="517" width="7.8" height="19" fill="#f1f4f6"/>
-  <rect x="724" y="517" width="15.6" height="19" fill="#f1f4f6"/>
-  <rect x="739.6" y="517" width="569.4" height="19" fill="#f1f4f6"/>
-  <text x="700.6" y="530" xml:space="preserve"><tspan fill="#3b4450">  </tspan><tspan fill="#08090b"> </tspan><tspan fill="#08090b">  </tspan><tspan fill="#08090b">                                                                         </tspan></text>
-  <text x="700.6" y="549" xml:space="preserve"><tspan fill="#3b4450">  </tspan><tspan fill="#3b4450"> </tspan></text>
-  <text x="700.6" y="568" xml:space="preserve"><tspan fill="#3b4450">  </tspan><tspan fill="#3b4450">   </tspan><tspan fill="#08090b" font-weight="bold">22:50</tspan><tspan fill="#5a6572">  edit · </tspan><tspan fill="#8a5a00">auto</tspan><tspan fill="#5a6572"> · prompt 1</tspan></text>
-  <rect x="700.6" y="574" width="624" height="19" fill="#fbe3e4"/>
-  <text x="700.6" y="587" xml:space="preserve"><tspan fill="#b3303f">  - </tspan><tspan fill="#3b4450">export function checkout(items: Item[], email: string) {                    </tspan></text>
-  <rect x="700.6" y="593" width="624" height="19" fill="#dff3e4"/>
-  <text x="700.6" y="606" xml:space="preserve"><tspan fill="#1f7a4d">  + </tspan><tspan fill="#3b4450">const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/                                  </tspan></text>
-  <rect x="700.6" y="612" width="624" height="19" fill="#dff3e4"/>
-  <text x="700.6" y="625" xml:space="preserve"><tspan fill="#1f7a4d">  + </tspan><tspan fill="#3b4450">                                                                            </tspan></text>
-  <rect x="700.6" y="631" width="624" height="19" fill="#dff3e4"/>
-  <text x="700.6" y="644" xml:space="preserve"><tspan fill="#1f7a4d">  + </tspan><tspan fill="#3b4450">export function checkout(items: Item[], email: string) {                    </tspan></text>
-  <rect x="700.6" y="650" width="624" height="19" fill="#dff3e4"/>
-  <text x="700.6" y="663" xml:space="preserve"><tspan fill="#1f7a4d">  + </tspan><tspan fill="#3b4450">  if (!EMAIL.test(email.trim())) {                                          </tspan></text>
-  <rect x="700.6" y="669" width="624" height="19" fill="#dff3e4"/>
-  <text x="700.6" y="682" xml:space="preserve"><tspan fill="#1f7a4d">  + </tspan><tspan fill="#3b4450">    throw new Error(`Invalid email address: "${email}"`)                    </tspan></text>
-  <rect x="700.6" y="688" width="624" height="19" fill="#dff3e4"/>
-  <text x="700.6" y="701" xml:space="preserve"><tspan fill="#1f7a4d">  + </tspan><tspan fill="#3b4450">  }                                                                         </tspan></text>
-  <text x="700.6" y="720" xml:space="preserve"><tspan fill="#3b4450">       const amount = total(items)                                              </tspan></text>
-  <text x="700.6" y="739" xml:space="preserve"><tspan fill="#3b4450">  </tspan><tspan fill="#3b4450"> </tspan></text>
-  <text x="700.6" y="758" xml:space="preserve"><tspan fill="#3b4450">  </tspan><tspan fill="#3b4450">   </tspan><tspan fill="#08090b" font-weight="bold">22:51</tspan><tspan fill="#5a6572">  edit · </tspan><tspan fill="#8a5a00">auto</tspan><tspan fill="#5a6572"> · prompt 3</tspan></text>
-  <text x="700.6" y="777" xml:space="preserve"><tspan fill="#3b4450">       const amount = total(items)                                              </tspan></text>
-  <rect x="700.6" y="783" width="624" height="19" fill="#fbe3e4"/>
-  <text x="700.6" y="796" xml:space="preserve"><tspan fill="#b3303f">  - </tspan><tspan fill="#3b4450">  console.log(`charging ${email} ${amount}`)                                </tspan></text>
-  <rect x="700.6" y="802" width="624" height="19" fill="#dff3e4"/>
-  <text x="700.6" y="815" xml:space="preserve"><tspan fill="#1f7a4d">  + </tspan><tspan fill="#3b4450">  sendReceipt(email, amount)                                                </tspan></text>
-  <text x="700.6" y="834" xml:space="preserve"><tspan fill="#3b4450">       return { ok: true, amount }                                              </tspan></text>
-  <text x="700.6" y="853" xml:space="preserve"><tspan fill="#3b4450">  </tspan><tspan fill="#3b4450"> </tspan></text>
-  <text x="700.6" y="872" xml:space="preserve"><tspan fill="#3b4450">  </tspan><tspan fill="#3b4450">   </tspan><tspan fill="#08090b" font-weight="bold">22:51</tspan><tspan fill="#5a6572">  edit · </tspan><tspan fill="#8a5a00">auto</tspan><tspan fill="#5a6572"> · prompt 3</tspan></text>
-  <text x="700.6" y="891" xml:space="preserve"><tspan fill="#3b4450">     import { total, type Item } from './cart'                                  </tspan></text>
-  <line x1="688.9" y1="22" x2="688.9" y2="897" stroke="#c5ccd4" stroke-width="1"/>
-  <rect x="22" y="901" width="1302.6" height="38" rx="6" fill="none" stroke="#c5ccd4"/>
-  <text x="29.8" y="929" xml:space="preserve"><tspan fill="#667080">&gt; </tspan></text>
-  <text x="29.8" y="967" xml:space="preserve"><tspan fill="#5a48c2">⏵⏵ accept edits on</tspan><tspan fill="#667080"> (shift+tab to cycle)</tspan></text>
+  <text x="700.6" y="397" xml:space="preserve"><tspan fill="#333c46">  </tspan><tspan fill="#08090b"> </tspan><tspan fill="#08090b">  </tspan><tspan fill="#08090b">prompt 2</tspan><tspan fill="#08090b">  </tspan><tspan fill="#08090b">Use a subagent (the Agent to…</tspan><tspan fill="#08090b"></tspan><tspan fill="#5a6572">             1 file · 2 changes</tspan><tspan fill="#08090b">   </tspan></text>
+  <text x="700.6" y="416" xml:space="preserve"><tspan fill="#333c46">  </tspan><tspan fill="#333c46"> </tspan><tspan fill="#333c46">  </tspan><tspan fill="#08090b">prompt 1</tspan><tspan fill="#333c46">  </tspan><tspan fill="#08090b">Validate the email in src/ch…</tspan><tspan fill="#333c46"></tspan><tspan fill="#5a6572">   1 file · 1 change · 1 undone</tspan><tspan fill="#333c46">   </tspan></text>
+  <text x="700.6" y="435" xml:space="preserve"><tspan fill="#333c46">  </tspan><tspan fill="#333c46"> </tspan></text>
+  <text x="700.6" y="454" xml:space="preserve"><tspan fill="#333c46">  </tspan><tspan fill="#333c46"> </tspan><tspan fill="#333c46">  </tspan><tspan fill="#5b3fe0" font-weight="bold">EDITS</tspan><tspan fill="#5a6572">  src/checkout.ts · 6 changes</tspan><tspan fill="#333c46">                                       </tspan></text>
+  <text x="700.6" y="473" xml:space="preserve"><tspan fill="#333c46">  </tspan><tspan fill="#333c46"> </tspan></text>
+  <text x="700.6" y="492" xml:space="preserve"><tspan fill="#333c46">  </tspan><tspan fill="#333c46"> </tspan><tspan fill="#333c46">  </tspan><tspan fill="#00744a">✕ close</tspan><tspan fill="#333c46">                                                                  </tspan></text>
+  <text x="700.6" y="511" xml:space="preserve"><tspan fill="#333c46">  </tspan><tspan fill="#333c46"> </tspan></text>
+  <text x="700.6" y="530" xml:space="preserve"><tspan fill="#333c46">  </tspan><tspan fill="#333c46">   </tspan><tspan fill="#08090b" font-weight="bold">22:50</tspan><tspan fill="#5a6572">  edit · </tspan><tspan fill="#8a5a00">auto</tspan><tspan fill="#5a6572"> · prompt 1</tspan></text>
+  <rect x="739.6" y="536" width="546" height="19" fill="#fbe3e6"/>
+  <text x="739.6" y="549" xml:space="preserve"><tspan fill="#ab2b3f"> - </tspan><tspan fill="#333c46">export function checkout(items: Item[], email: string) {           </tspan></text>
+  <rect x="739.6" y="555" width="546" height="19" fill="#dff5e8"/>
+  <text x="739.6" y="568" xml:space="preserve"><tspan fill="#00744a"> + </tspan><tspan fill="#333c46">const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/                         </tspan></text>
+  <rect x="739.6" y="574" width="546" height="19" fill="#dff5e8"/>
+  <text x="739.6" y="587" xml:space="preserve"><tspan fill="#00744a"> + </tspan><tspan fill="#333c46">                                                                   </tspan></text>
+  <rect x="739.6" y="593" width="546" height="19" fill="#dff5e8"/>
+  <text x="739.6" y="606" xml:space="preserve"><tspan fill="#00744a"> + </tspan><tspan fill="#333c46">export function checkout(items: Item[], email: string) {           </tspan></text>
+  <rect x="739.6" y="612" width="546" height="19" fill="#dff5e8"/>
+  <text x="739.6" y="625" xml:space="preserve"><tspan fill="#00744a"> + </tspan><tspan fill="#333c46">  if (!EMAIL.test(email.trim())) {                                 </tspan></text>
+  <rect x="739.6" y="631" width="546" height="19" fill="#dff5e8"/>
+  <text x="739.6" y="644" xml:space="preserve"><tspan fill="#00744a"> + </tspan><tspan fill="#333c46">    throw new Error(`Invalid email address: "${email}"`)           </tspan></text>
+  <rect x="739.6" y="650" width="546" height="19" fill="#dff5e8"/>
+  <text x="739.6" y="663" xml:space="preserve"><tspan fill="#00744a"> + </tspan><tspan fill="#333c46">  }                                                                </tspan></text>
+  <text x="739.6" y="682" xml:space="preserve"><tspan fill="#5a6572">   </tspan><tspan fill="#333c46">  const amount = total(items)                                      </tspan></text>
+  <text x="700.6" y="701" xml:space="preserve"><tspan fill="#333c46">  </tspan><tspan fill="#333c46"> </tspan></text>
+  <text x="700.6" y="720" xml:space="preserve"><tspan fill="#333c46">  </tspan><tspan fill="#333c46">   </tspan><tspan fill="#08090b" font-weight="bold">22:51</tspan><tspan fill="#5a6572">  edit · </tspan><tspan fill="#8a5a00">auto</tspan><tspan fill="#5a6572"> · prompt 3</tspan></text>
+  <text x="739.6" y="739" xml:space="preserve"><tspan fill="#5a6572">   </tspan><tspan fill="#333c46">  const amount = total(items)                                      </tspan></text>
+  <rect x="739.6" y="745" width="546" height="19" fill="#fbe3e6"/>
+  <text x="739.6" y="758" xml:space="preserve"><tspan fill="#ab2b3f"> - </tspan><tspan fill="#333c46">  console.log(`charging ${email} ${amount}`)                       </tspan></text>
+  <rect x="739.6" y="764" width="546" height="19" fill="#dff5e8"/>
+  <text x="739.6" y="777" xml:space="preserve"><tspan fill="#00744a"> + </tspan><tspan fill="#333c46">  sendReceipt(email, amount)                                       </tspan></text>
+  <text x="739.6" y="796" xml:space="preserve"><tspan fill="#5a6572">   </tspan><tspan fill="#333c46">  return { ok: true, amount }                                      </tspan></text>
+  <text x="700.6" y="815" xml:space="preserve"><tspan fill="#333c46">  </tspan><tspan fill="#333c46"> </tspan></text>
+  <text x="700.6" y="834" xml:space="preserve"><tspan fill="#333c46">  </tspan><tspan fill="#333c46">   </tspan><tspan fill="#08090b" font-weight="bold">22:51</tspan><tspan fill="#5a6572">  edit · </tspan><tspan fill="#8a5a00">auto</tspan><tspan fill="#5a6572"> · prompt 3</tspan></text>
+  <text x="739.6" y="853" xml:space="preserve"><tspan fill="#5a6572">   </tspan><tspan fill="#333c46">import { total, type Item } from './cart'                          </tspan></text>
+  <rect x="739.6" y="859" width="546" height="19" fill="#dff5e8"/>
+  <text x="739.6" y="872" xml:space="preserve"><tspan fill="#00744a"> + </tspan><tspan fill="#333c46">import { sendReceipt } from './mailer'                             </tspan></text>
+  <text x="700.6" y="891" xml:space="preserve"><tspan fill="#333c46">  </tspan><tspan fill="#333c46"> </tspan></text>
+  <line x1="688.9" y1="22" x2="688.9" y2="897" stroke="#c5cfd5" stroke-width="1"/>
+  <rect x="22" y="901" width="1302.6" height="38" rx="6" fill="none" stroke="#c5cfd5"/>
+  <text x="29.8" y="929" xml:space="preserve"><tspan fill="#5a6572">&gt; </tspan></text>
+  <text x="29.8" y="967" xml:space="preserve"><tspan fill="#5b3fe0">⏵⏵ accept edits on</tspan><tspan fill="#5a6572"> (shift+tab to cycle)</tspan></text>
 </svg>

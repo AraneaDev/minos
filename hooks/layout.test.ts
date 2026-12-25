@@ -146,6 +146,16 @@ test('an opened file shows each change as a header and a diff block for Claude C
   expect(presses(screen)).toContain('history:close')
 })
 
+test('changes stand on the ground of the pane, so no panel ends before them', () => {
+  const grounds = (history: MinosHistory) => {
+    const body = screenOf(of({ history }), at({ roomy: true })).body
+    const from = body.findIndex((l) => Array.isArray(l) && textOf(l).includes('close')) - 2
+    return body.slice(from, from + 3).flatMap((l) => (Array.isArray(l) ? l.map((s) => s.fill) : []))
+  }
+  expect(grounds(HISTORY)).not.toContain('panel')
+  expect(grounds({ file: 'prompt 2', text: 'src/a.ts', edits: [] })).toContain('panel')
+})
+
 test('a tall pane grows the lists into the rows the folded pane leaves empty, files first', () => {
   const size = (screen: MinosScreen) => lines(screen).length
   const folded = size(screenOf(of({ ledger: MANY }), at()))
